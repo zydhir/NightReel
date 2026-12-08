@@ -1,7 +1,7 @@
 /* Nightreel V2 · "Signal"
    A ground-up new look that replaces the glass style: ink black, bone white and one electric lime,
    giant condensed type, hard edges, hard shadows, mono labels, and a lot of motion.
-   Loads last. Pairs with js/v2.js (cursor, wipes, kinetic type, marquees, drag rows, scroll skew). */
+   Loads last. Pairs with js/v2.js (wipes, kinetic type, marquees, drag rows, scroll skew). */
 
 @property --v-p{syntax:'<integer>';inherits:false;initial-value:0}
 
@@ -286,20 +286,6 @@ footer .fnote{font-family:var(--v-mono);font-size:11px!important;letter-spacing:
 #v-wipe.in b{transform:none;opacity:1}
 #v-wipe.out{transform:translateY(-102%);transition:transform .55s var(--v-ease)}
 #v-wipe.out b{transform:translateY(-30%);opacity:0}
-
-/* ---------- custom cursor ---------- */
-html.v-cur-on,html.v-cur-on *{cursor:none!important}
-html.v-cur-on :is(input,textarea,[contenteditable="true"]){cursor:text!important}
-#v-dot,#v-ring{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;will-change:transform}
-#v-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--v-acid);border-radius:50%!important;mix-blend-mode:difference}
-#v-ring i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border:1px solid var(--v-paper);border-radius:50%!important;mix-blend-mode:difference;transition:transform .45s var(--v-out),background .3s,border-color .3s,opacity .3s}
-#v-ring b{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(.4);opacity:0;font:700 11px var(--v-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--v-ink);white-space:nowrap;transition:transform .45s var(--v-out),opacity .25s}
-#v-ring[data-s="link"] i{transform:scale(1.7);background:rgba(239,235,226,.9);border-color:transparent}
-#v-ring:is([data-s="view"],[data-s="drag"]) i{transform:scale(2.6);background:var(--v-acid);border-color:var(--v-acid);mix-blend-mode:normal}
-#v-ring:is([data-s="view"],[data-s="drag"]) b{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#v-ring[data-s="text"] i,#v-ring.off i,#v-dot.off{opacity:0}
-#v-ring.dn i{transform:scale(.7)}
-#v-ring.dn:is([data-s="view"],[data-s="drag"]) i{transform:scale(2.2)}
 
 /* ---------- small screens ---------- */
 @media (max-width:820px){

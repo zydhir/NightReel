@@ -1,7 +1,7 @@
 // Nightreel V2 · "Signal" motion (pairs with css/v2.css)
 // Kinetic letter titles, wiping hero slides with a counter, progress line and spinning trailer badge,
 // crossing ticker bands, numbered rows, drag-to-scroll rows, scroll skew, magnetic buttons,
-// a custom cursor, page-change wipes and the footer sign-off. Only transforms and classes change at runtime.
+// page-change wipes and the footer sign-off. Only transforms and classes change at runtime.
 (()=>{
 const D=document,H=D.documentElement,pad=n=>String(n).padStart(2,'0');
 const still=()=>D.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,22 +76,6 @@ let mg=null;
 if(fine){D.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.v-badge,.hc .btn,.ar,nav .rnd,nav .v4bell,#pf');
   if(mg&&mg!==t){mg.style.translate='';mg=null}if(!t||still())return;mg=t;const r=t.getBoundingClientRect();
   t.style.translate=((e.clientX-r.left-r.width/2)*.28).toFixed(1)+'px '+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+'px'},{passive:true})}
-
-// ---------- custom cursor ----------
-if(fine){const dot=D.createElement('div'),ring=D.createElement('div');dot.id='v-dot';ring.id='v-ring';ring.innerHTML='<i></i><b></b>';
-  dot.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');D.body.append(dot,ring);H.classList.add('v-cur-on');
-  const lab=ring.querySelector('b');let x=-99,y=-99,rx=-99,ry=-99,raf=0,st='';
-  const loop=()=>{rx+=(x-rx)*.2;ry+=(y-ry)*.2;ring.style.transform='translate3d('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px,0)';raf=Math.abs(x-rx)+Math.abs(y-ry)>.2?requestAnimationFrame(loop):0};
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;dot.style.transform='translate3d('+x+'px,'+y+'px,0)';
-    dot.classList.remove('off');ring.classList.remove('off');if(!raf)raf=requestAnimationFrame(loop);
-    state(e.target)},{passive:true});
-  const state=t=>{const s=!t||!t.closest?'':t.closest('input,textarea,[contenteditable="true"]')?'text':t.closest('.card,.tile,.nrf-hub-t')?'view':(dg&&dg.m)||t.closest('.sc')?'drag':t.closest('a,button,[role="button"],select,label,.nrsel-b,summary')?'link':'';
-    if(s!==st){st=s;ring.dataset.s=s;lab.textContent=s==='view'?'View':s==='drag'?'Drag':''}};
-  // content moves under a still pointer while scrolling, so re-check what it is over
-  let sq=0;addEventListener('scroll',()=>{if(sq||x<0)return;sq=requestAnimationFrame(()=>{sq=0;state(D.elementFromPoint(x,y))})},{passive:true});
-  D.addEventListener('pointerdown',()=>ring.classList.add('dn'),{passive:true});addEventListener('pointerup',()=>ring.classList.remove('dn'),{passive:true});
-  D.documentElement.addEventListener('mouseleave',()=>{dot.classList.add('off');ring.classList.add('off')});
-  addEventListener('blur',()=>{dot.classList.add('off');ring.classList.add('off')})}
 
 // ---------- page change wipe ----------
 const MAIN={home:'Home',movies:'Movies',series:'Series',anime:'Anime',soon:'Soon',discover:'Discover',list:'My list',stats:'Stats',history:'History',profile:'Profile',download:'Apps',about:'About',privacy:'Privacy',terms:'Terms',dmca:'DMCA',contact:'Contact'};
