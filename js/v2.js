@@ -105,10 +105,23 @@ D.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctr
 // ---------- living backdrop: the page takes on the film you're looking at ----------
 const AMB=D.createElement('div');AMB.id='v-amb';AMB.setAttribute('aria-hidden','true');AMB.innerHTML='<i></i><i></i>';D.body.prepend(AMB);D.body.classList.add('v-amb-on');
 let ambId=null,ambK=0,ambT=0;
+// speed: the picture is blurred once into a tiny image here, so the full-screen layers need no live blur filter
+const SOFT={};
+function soft(url){return SOFT[url]||(SOFT[url]=new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const w=48,h=27,cv=D.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
+    const d=x.getImageData(0,0,w,h),p=d.data,t=new Float32Array(p.length);
+    for(let i=0;i<p.length;i+=4){const l=.3*p[i]+.59*p[i+1]+.11*p[i+2];for(let k=0;k<3;k++)p[i+k]=Math.max(0,Math.min(255,(l+(p[i+k]-l)*1.7)*.62))}
+    for(let pass=0;pass<3;pass++)for(const [dx,dy] of [[1,0],[0,1]]){t.set(p);for(let y=0;y<h;y++)for(let x0=0;x0<w;x0++){let r=0,g=0,b=0,n=0;
+      for(let o=-2;o<=2;o++){const xx=x0+o*dx,yy=y+o*dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const j=(yy*w+xx)*4;r+=t[j];g+=t[j+1];b+=t[j+2];n++}
+      const j=(y*w+x0)*4;p[j]=r/n;p[j+1]=g/n;p[j+2]=b/n}}
+    x.putImageData(d,0,0);ok(cv.toDataURL())}catch(e){ok('')}};
+  im.onerror=()=>ok('');im.src=url+'?soft'}))}
+let vImg='';const titleImg=()=>{if(vImg)D.querySelectorAll('#app .pg>h1,#app .page-heading h1').forEach(h=>h.style.setProperty('--v-img',vImg))};
 function amb(id,now){const c=C[id];if(!c||id===ambId)return;const src=c.b?'w300'+c.b:c.p?'w185'+c.p:'';if(!src)return;
-  clearTimeout(ambT);ambT=setTimeout(()=>{ambId=id;const ls=AMB.children,nx=ls[ambK^1];nx.style.backgroundImage="url('https://image.tmdb.org/t/p/"+src+"')";
+  clearTimeout(ambT);ambT=setTimeout(async()=>{ambId=id;const url='https://image.tmdb.org/t/p/'+src,sm=await soft(url);if(ambId!==id)return;
+    const ls=AMB.children,nx=ls[ambK^1];nx.classList.toggle('raw',!sm);nx.style.backgroundImage="url('"+(sm||url)+"')";
     ambK^=1;ls[ambK^1].classList.remove('on');nx.classList.add('on');
-    if(c.b)H.style.setProperty('--v-img',"url('https://image.tmdb.org/t/p/w780"+c.b+"')")},now?0:240)}
+    if(c.b){vImg="url('https://image.tmdb.org/t/p/w780"+c.b+"')";titleImg()}},now?0:240)}
 D.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.card[data-id]');if(c)amb(+c.dataset.id)},{passive:true});
 D.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.card[data-id]');if(c)amb(+c.dataset.id)});
 function ambStart(){if(ambId!==null)return;const h=D.querySelector('#hero .sl.on'),k=h?[...h.parentNode.querySelectorAll('.sl')].indexOf(h):-1;
@@ -116,7 +129,7 @@ function ambStart(){if(ambId!==null)return;const h=D.querySelector('#hero .sl.on
 // each letter of a page title shows its own slice of one picture
 function cut(h){if(!h||!h.offsetWidth)return;const w=h.clientWidth,ht=h.clientHeight,bw=Math.max(w,ht*16/9),bh=bw*9/16;
   h.querySelectorAll('.v-l').forEach(l=>{const v=l.style;v.setProperty('--bs',bw+'px '+bh+'px');v.setProperty('--bx',(h.offsetLeft-l.offsetLeft+(w-bw)/2)+'px');v.setProperty('--by',(h.offsetTop-l.offsetTop+(ht-bh)/2)+'px')})}
-const cuts=()=>D.querySelectorAll('#app .pg>h1,#app .page-heading h1').forEach(cut);
+const cuts=()=>{titleImg();D.querySelectorAll('#app .pg>h1,#app .page-heading h1').forEach(cut)};
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(cuts,150)},{passive:true});
 if(D.fonts&&D.fonts.ready)D.fonts.ready.then(cuts);
 

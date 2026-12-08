@@ -14,7 +14,7 @@ const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4
 const LIB=`precision mediump float;varying vec2 v;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
 uniform vec2 uRes;
 vec2 cov(vec2 uv,vec2 s){float rs=uRes.x/uRes.y,ri=s.x/s.y;vec2 k=rs>ri?vec2(1.,ri/rs):vec2(rs/ri,1.);return (uv-.5)*k+.5;}
 `;
@@ -56,7 +56,7 @@ function heroInit(){if(HG.cv||still())return !!HG.G;const cv=D.createElement('ca
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();HG.G=null;const h=D.getElementById('hero');h&&h.classList.remove('v-gl')});
   HG.io=new IntersectionObserver(es=>{HG.vis=es[0].isIntersecting;kick()});HG.ro=new ResizeObserver(size);
   D.addEventListener('visibilitychange',kick);return true}
-function size(){const h=HG.cv&&HG.cv.parentNode;if(!h)return;const r=h.getBoundingClientRect(),k=DPR();HG.cv.width=Math.max(2,Math.round(r.width*k));HG.cv.height=Math.max(2,Math.round(r.height*k));kick()}
+function size(){const h=HG.cv&&HG.cv.parentNode;if(!h)return;const r=h.getBoundingClientRect(),k=Math.min(.75,1400/Math.max(1,r.width));/* speed: draw fewer pixels; the soft shaded picture hides it */HG.cv.width=Math.max(2,Math.round(r.width*k));HG.cv.height=Math.max(2,Math.round(r.height*k));kick()}
 function heroAttach(){const h=D.getElementById('hero');if(!h||h.classList.contains('hsk')||!HG.G)return;if(still()){h.classList.remove('v-gl');return}
   if(HG.cv.parentNode!==h){h.prepend(HG.shade);h.prepend(HG.cv);HG.io.disconnect();HG.io.observe(h);HG.ro.disconnect();HG.ro.observe(h);size();
     h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;HG.vel=Math.min(1,HG.vel+Math.hypot(x-HG.tx,y-HG.ty)*3);HG.tx=x;HG.ty=y;HG.ht=1;kick()},{passive:true});
@@ -71,6 +71,8 @@ function frame(){HG.run=0;const G=HG.G;if(!G||!HG.A||!HG.vis||D.hidden||!HG.cv.i
   if(still()){const h=D.getElementById('hero');h&&h.classList.remove('v-gl');return} // animations switched off: hand back to the plain pictureconst gl=G.gl,t=now();
   HG.mx+=(HG.tx-HG.mx)*.08;HG.my+=(HG.ty-HG.my)*.08;HG.hov+=(HG.ht-HG.hov)*.05;HG.vel*=.92;
   const mix=HG.B?Math.min(1,(t-HG.mixAt)/1500):0,dev=Math.min(1,Math.max(0,(t-HG.devAt-350)/2400)),zoom=1.02+.13*Math.exp(-(t-HG.zoomAt)/3200);
+  // speed: 30 fps when nothing is changing (only the slow drift and dust are moving)
+  if(!HG.B&&dev>=1&&t-HG.zoomAt>5000&&HG.hov<.02&&HG.vel<.02&&(HG.odd^=1)){HG.run=requestAnimationFrame(frame);return}
   gl.viewport(0,0,HG.cv.width,HG.cv.height);G.f('uRes',HG.cv.width,HG.cv.height);G.f('uT',t/1000);G.f('uM',HG.mx,HG.my);G.f('uHov',HG.hov);G.f('uVel',HG.vel);G.f('uZoom',zoom);
   const A=HG.A,B=HG.B||HG.A;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B.t);G.i('uA',0);G.i('uB',1);
   G.f('uSA',A.w,A.h);G.f('uSB',B.w,B.h);G.f('uMix',mix);G.f('uDA',HG.B?1:dev);G.f('uDB',dev);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -122,7 +124,8 @@ function orbit(){const r=location.hash.slice(1)||'home';if(r!=='home'||(typeof q
   paint()}
 function geo(){if(!OB.ring)return;const w=OB.ring.offsetWidth||180,n=OB.items.length;OB.R=Math.round((w/2)/Math.tan(Math.PI/n)*1.16);OB.ring.parentNode.style.setProperty('--R',OB.R+'px')}
 function paint(){if(!OB.ring)return;OB.ring.style.transform='translateZ('+(-OB.R)+'px) rotateY('+OB.rot.toFixed(2)+'deg)';
-  OB.items.forEach((b,k)=>{const a=((k*OB.step+OB.rot)%360+360)%360,f=Math.cos(a*Math.PI/180);b.style.opacity=(.22+.78*Math.max(0,f)).toFixed(2);b.classList.toggle('front',f>.96)})}
+  OB.items.forEach((b,k)=>{const a=((k*OB.step+OB.rot)%360+360)%360,f=Math.cos(a*Math.PI/180),o=(.22+.78*Math.max(0,f)).toFixed(2),fr=f>.96;
+    if(b._o!==o){b._o=o;b.style.opacity=o}if(b._f!==fr){b._f=fr;b.classList.toggle('front',fr)}})} // only touch what changed
 function spin(){if(!OB.run&&OB.ring&&OB.vis&&!D.hidden)OB.run=requestAnimationFrame(otick)}
 function otick(){OB.run=0;if(!OB.ring||!OB.ring.isConnected||!OB.vis||D.hidden)return;
   if(!OB.drag){OB.vel*=.95;OB.rot+=OB.vel+(OB.hover||still()?0:-.06)}paint();if(still()&&!OB.drag&&Math.abs(OB.vel)<.01)return;OB.run=requestAnimationFrame(otick)}
@@ -133,7 +136,12 @@ let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{geo(
 D.addEventListener('visibilitychange',spin);
 
 // ---------- wiring ----------
-function post(){try{if(heroInit())heroAttach();orbit()}catch(e){console.error('v2-gl',e)}}
+// ---------- 4) rows tilt up into place once, as they first come into view ----------
+const RIO='IntersectionObserver' in W?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const r=e.target;RIO.unobserve(r);
+  r.classList.remove('v-pre');if(still())return;r.classList.add('v-up');r.addEventListener('animationend',()=>r.classList.remove('v-up'),{once:true})}),{rootMargin:'0px 0px -8% 0px'}):null;
+function tilt(){if(!RIO||still())return;const vh=innerHeight;D.querySelectorAll('#app .row:not(.v-seen)').forEach(r=>{r.classList.add('v-seen');
+  if(r.getBoundingClientRect().top<vh*.92)return;r.classList.add('v-pre');RIO.observe(r)})}
+function post(){try{if(heroInit())heroAttach();orbit();tilt()}catch(e){console.error('v2-gl',e)}}
 const _render=render;render=function(){const out=_render.apply(this,arguments);post();return out};
 const _slide=slide;slide=function(){const out=_slide.apply(this,arguments);try{heroAttach()}catch(e){}return out};
 post();
