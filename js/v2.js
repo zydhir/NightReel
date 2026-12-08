@@ -127,6 +127,7 @@ function footer(){const f=D.querySelector('footer');if(!f||f.querySelector('.v-f
   f.append(sig,big);const ck=sig.querySelector('#v-clock'),tick=()=>{ck.textContent='Local time '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,30000)}
 
 function post(){try{dressHero();sync();rows();D.querySelectorAll('#app .pg>h1,#app .page-heading h1').forEach(split);D.querySelectorAll('#nl a').forEach(roll);cuts();ambStart()}catch(e){console.error('v2',e)}}
+window.V2={rows,amb,still};
 const _render=render;render=function(){const out=_render.apply(this,arguments);post();return out};
 footer();post();
 })();

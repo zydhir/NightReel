@@ -228,7 +228,7 @@ html[data-hero="compact"] .hero:not(.hsk){height:72vh!important;min-height:520px
 .row.rv.in .sc>:nth-child(2){transition-delay:.05s}.row.rv.in .sc>:nth-child(3){transition-delay:.1s}.row.rv.in .sc>:nth-child(4){transition-delay:.15s}
 .row.rv.in .sc>:nth-child(5){transition-delay:.2s}.row.rv.in .sc>:nth-child(6){transition-delay:.25s}.row.rv.in .sc>:nth-child(7){transition-delay:.3s}
 .row.rv.in .sc>:nth-child(n+8){transition-delay:.35s}
-.rv{transform:none!important}
+.rv,.rv.in{transform:none}
 .row.rv{opacity:1!important}
 .row.rv h2{clip-path:inset(0 100% 0 0);transition:clip-path 1s var(--v-ease)}
 .row.rv.in h2{clip-path:inset(-20px -20px -20px -20px)}
