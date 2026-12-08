@@ -68,11 +68,12 @@ async function heroTo(){const h=D.getElementById('hero');if(!h||!HG.G)return;con
   if(HG.B){HG.A=HG.B}HG.B=T;HG.cur=u;HG.mixAt=t;HG.devAt=t;HG.zoomAt=t;kick()}
 function kick(){if(!HG.run&&!still()&&HG.G&&HG.A&&HG.vis&&!D.hidden&&HG.cv.parentNode){HG.run=requestAnimationFrame(frame)}}
 function frame(){HG.run=0;const G=HG.G;if(!G||!HG.A||!HG.vis||D.hidden||!HG.cv.isConnected)return;
-  if(still()){const h=D.getElementById('hero');h&&h.classList.remove('v-gl');return} // animations switched off: hand back to the plain pictureconst gl=G.gl,t=now();
+  if(still()){const h=D.getElementById('hero');h&&h.classList.remove('v-gl');return} // animations switched off: hand back to the plain picture
+  const gl=G.gl,t=now();
   HG.mx+=(HG.tx-HG.mx)*.08;HG.my+=(HG.ty-HG.my)*.08;HG.hov+=(HG.ht-HG.hov)*.05;HG.vel*=.92;
   const mix=HG.B?Math.min(1,(t-HG.mixAt)/1500):0,dev=Math.min(1,Math.max(0,(t-HG.devAt-350)/2400)),zoom=1.02+.13*Math.exp(-(t-HG.zoomAt)/3200);
   // speed: 30 fps when nothing is changing (only the slow drift and dust are moving)
-  if(!HG.B&&dev>=1&&t-HG.zoomAt>5000&&HG.hov<.02&&HG.vel<.02&&(HG.odd^=1)){HG.run=requestAnimationFrame(frame);return}
+  if(!HG.B&&dev>=1&&t-HG.zoomAt>3000&&HG.hov<.02&&HG.vel<.02&&(HG.odd^=1)){HG.run=requestAnimationFrame(frame);return}
   gl.viewport(0,0,HG.cv.width,HG.cv.height);G.f('uRes',HG.cv.width,HG.cv.height);G.f('uT',t/1000);G.f('uM',HG.mx,HG.my);G.f('uHov',HG.hov);G.f('uVel',HG.vel);G.f('uZoom',zoom);
   const A=HG.A,B=HG.B||HG.A;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B.t);G.i('uA',0);G.i('uB',1);
   G.f('uSA',A.w,A.h);G.f('uSB',B.w,B.h);G.f('uMix',mix);G.f('uDA',HG.B?1:dev);G.f('uDB',dev);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
