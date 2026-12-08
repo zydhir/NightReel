@@ -338,3 +338,107 @@ html.v-cur-on :is(input,textarea,[contenteditable="true"]){cursor:text!important
 body.calm :is(.v-trk,.v-badge svg,.sl.on .bg,.sl.on h1 .v-l,.pg>h1 .v-l,.page-heading h1 .v-l,.sl.on .hc>*){animation:none!important}
 body.calm .sl.on .bg{filter:grayscale(0) brightness(.72)}
 body.calm :is(.row.rv .sc>*,.row.rv h2){clip-path:none!important;transition:none!important}
+
+/* =====================================================================
+   V2.1 · "Signal, loaded": colour, depth, texture and imagery everywhere
+   ===================================================================== */
+:root{--v-violet:#8B5CFF;--v-cyan:#22D3EE;--v-pink:#FF3D8B;--acc:var(--v-acid)}
+
+/* the living backdrop: the film you're looking at floods the whole page with its colours */
+#v-amb{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--v-ink)}
+#v-amb i{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(46px) saturate(1.7) brightness(.62);opacity:0;transform:scale(1.05);transition:opacity 1.3s ease,transform 6s var(--v-out)}
+#v-amb i.on{opacity:.95;transform:scale(1)}
+#v-amb::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 80% at 50% 0%,transparent 0%,rgba(10,10,10,.35) 55%,rgba(10,10,10,.8) 100%),
+  linear-gradient(180deg,rgba(10,10,10,.2),rgba(10,10,10,.55))}
+body.v-amb-on{background:transparent!important}
+html.v-amb-on{background:var(--v-ink)}
+/* film grain over everything (static) */
+body::after{content:"";position:fixed;inset:-50%;z-index:2147482000;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* glassy dark nav once you scroll, so the colour shows through */
+nav.s{background:rgba(10,10,10,.55)!important;backdrop-filter:blur(18px) saturate(170%)!important;-webkit-backdrop-filter:blur(18px) saturate(170%)!important}
+
+/* hero: glitch-split titles and a 3D fan of the featured posters */
+.sl.on h1{animation:v-rgb 1.4s .3s steps(1,end) both!important}
+@keyframes v-rgb{
+  0%{text-shadow:-6px 0 var(--v-pink),6px 0 var(--v-cyan)}
+  12%{text-shadow:4px 0 var(--v-pink),-4px 0 var(--v-cyan)}
+  24%{text-shadow:-2px 0 var(--v-pink),2px 0 var(--v-cyan)}
+  40%{text-shadow:3px 2px var(--v-pink),-3px -2px var(--v-cyan)}
+  60%,100%{text-shadow:0 0 transparent}}
+.hc h1:hover{text-shadow:-3px 0 var(--v-pink),3px 0 var(--v-cyan)!important;transition:text-shadow .2s}
+.hc h1 .v-l{transition:color .3s}
+.hc h1 .v-l:hover{color:var(--v-acid)}
+.sl .bg{filter:grayscale(1) contrast(1.15) brightness(.62) saturate(1.2)}
+@keyframes v-develop{to{filter:grayscale(0) contrast(1.08) brightness(.78) saturate(1.25)}}
+.v-stack{position:absolute;z-index:4;right:calc(var(--gx) + 2vw);top:50%;width:min(17vw,270px);aspect-ratio:2/3;transform:translateY(-46%);perspective:1400px;transform-style:preserve-3d}
+.v-stack-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(-8deg + var(--hx,0) * 10deg)) rotateX(calc(3deg - var(--hy,0) * 6deg));transition:transform .8s var(--v-out)}
+.v-stack button{position:absolute;inset:0;padding:0;border:0;background:#111 center/cover;cursor:pointer;
+  transform:translateX(var(--x,0)) translateZ(var(--z,0)) rotateY(var(--r,0deg)) scale(var(--s,1));opacity:var(--op,1);z-index:var(--zi,1);
+  box-shadow:0 30px 60px -10px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.18);transition:transform 1s var(--v-out),opacity .6s,box-shadow .6s,filter .6s;filter:brightness(var(--br,1)) saturate(var(--sa,1))}
+.v-stack button.on{box-shadow:0 40px 90px -10px color-mix(in srgb,var(--v-acid) 45%,transparent),0 0 0 2px var(--v-acid)}
+.v-stack button::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.35) 0%,transparent 35%,transparent 70%,rgba(255,255,255,.08));pointer-events:none}
+.v-stack button:hover:not(.on){filter:brightness(1) saturate(1.1)}
+.v-stack-cap{position:absolute;left:0;right:0;top:calc(100% + 26px);display:flex;justify-content:space-between;font:500 11px var(--v-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--v-mut)}
+.v-stack-cap b{color:var(--v-acid);font-weight:500}
+@media (min-width:1101px){
+  .hc,.hc:hover{right:calc(var(--gx) + min(17vw,270px) + 9vw)!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"meta" "title" "copy" "go"!important}
+  .hc h1{font-size:clamp(60px,calc(128vw / max(var(--len,12),8)),190px)!important}
+  .hc p{margin-bottom:26px!important}
+  .hc .go{justify-content:flex-start!important}
+  .dots{display:none!important}
+  .v-badge{top:auto;bottom:calc(clamp(110px,15vh,150px) - 10px);right:calc(var(--gx) + min(17vw,270px) + 2vw + 34px);margin-top:0}
+  .v-count{top:calc(92px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:1100px){.v-stack{display:none}}
+
+/* rows: every reel gets its own neon colour, a giant ghost title and glowing 3D cards */
+.row{position:relative;isolation:isolate}
+.row::before{content:attr(data-v-t);position:absolute;z-index:-1;left:calc(var(--gx) - .04em);top:-.14em;font:400 clamp(110px,15vw,260px)/1 var(--v-disp);text-transform:uppercase;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--acc) 45%,transparent);opacity:.38;pointer-events:none;letter-spacing:-.01em}
+.row h2::before{color:var(--acc)!important}
+.row h2::after{background:linear-gradient(90deg,var(--acc),transparent 70%)!important;height:2px!important;opacity:.8}
+.row h2{text-shadow:0 0 40px color-mix(in srgb,var(--acc) 35%,transparent)}
+.card:hover,.card:focus-visible{transform:perspective(800px) translateY(-12px) scale(1.05) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;
+  box-shadow:0 0 0 2px var(--acc),0 30px 60px -14px color-mix(in srgb,var(--acc) 65%,transparent),0 18px 30px -10px rgba(0,0,0,.9)!important}
+.card::after{display:block!important;content:""!important;position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.4),transparent 55%)!important;mix-blend-mode:overlay}
+.card:hover::after{opacity:1}
+.card .qa{background:var(--acc)!important}
+.card .pb{background:var(--acc)!important}
+.card .ov small{color:var(--acc)!important}
+.rk b{-webkit-text-stroke-color:var(--acc)!important;text-shadow:0 0 50px color-mix(in srgb,var(--acc) 40%,transparent)!important}
+.rk:hover b{color:var(--acc)!important}
+.ar svg{background:var(--acc)!important}
+
+/* colour-drenched tiles */
+.tile,.nrf-hub-t{background:linear-gradient(140deg,hsl(var(--h,75) 88% 56%) 0%,hsl(calc(var(--h,75) + 55) 82% 34%) 60%,hsl(calc(var(--h,75) + 90) 70% 16%) 100%)!important;border:0!important;color:#fff!important;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 16px 40px -18px hsl(var(--h,75) 90% 50%)!important}
+.tile::before,.nrf-hub-t::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 60% at 100% 0%,rgba(255,255,255,.35),transparent 60%);mix-blend-mode:overlay}
+.tile:hover,.nrf-hub-t:hover{background:linear-gradient(140deg,hsl(var(--h,75) 95% 62%) 0%,hsl(calc(var(--h,75) + 55) 88% 40%) 70%)!important;color:#fff!important;transform:translateY(-8px) rotate(-1.2deg)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 26px 50px -14px hsl(var(--h,75) 95% 55%)!important}
+.nrf-hub-t small{opacity:.9}
+.nrf-hub-i{border-color:rgba(255,255,255,.6)!important;background:rgba(0,0,0,.18)!important}
+.nrf-hub-t:nth-child(4n+1){--h:75}.nrf-hub-t:nth-child(4n+2){--h:330}.nrf-hub-t:nth-child(4n+3){--h:190}.nrf-hub-t:nth-child(4n+4){--h:265}
+
+/* panels pick up a faint colour edge */
+.pn,.pcard,.stats div,.list-stat,.v3k div,.empty-scene,.fact,.availability,.epc,.cstrip,.lgtoc,.nrf-svcbar,.nrf-wrb{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important;border-color:rgba(239,235,226,.12)!important}
+.list-stat b,.stats b,.stat3 b,.v3k b{background:linear-gradient(180deg,var(--v-paper),var(--v-acid));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+
+/* page titles are cut out of the current film's image (each letter shows its slice of one picture) */
+.pg>h1 .v-l,.page-heading h1 .v-l{color:transparent!important;-webkit-text-fill-color:transparent;
+  background:var(--v-img,linear-gradient(100deg,var(--v-acid),var(--v-cyan) 50%,var(--v-pink))) no-repeat;background-size:var(--bs,100vw auto);background-position:var(--bx,0) var(--by,0);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px rgba(239,235,226,.4);filter:saturate(1.4) contrast(1.1) brightness(1.45)}
+.pg>h1,.page-heading h1{text-shadow:none!important}
+/* buttons glow */
+.btn.p{box-shadow:0 10px 30px -10px color-mix(in srgb,var(--v-acid) 70%,transparent)!important}
+.v-badge>span{box-shadow:0 0 0 8px color-mix(in srgb,var(--v-acid) 18%,transparent),0 0 40px color-mix(in srgb,var(--v-acid) 50%,transparent)}
+.nl a.on::before{box-shadow:0 0 12px var(--v-acid)}
+
+@media (max-width:820px){
+  .row::before{font-size:28vw;top:-.25em}
+  #v-amb i{filter:blur(34px) saturate(1.6) brightness(.6)}
+}
+@media (prefers-reduced-motion:reduce){.sl.on h1{animation:none!important}.v-stack button{transition:none}}
+body.calm .sl.on h1{animation:none!important}
