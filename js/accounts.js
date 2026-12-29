@@ -1,7 +1,7 @@
 // Nightreel · Sign-in, cloud sync, settings page, account menu
 // ---- accounts (js/cloud.js talks to our own backend) ----
 let SB=null;try{SB=window.supabase?supabase.createClient():null}catch(e){SB=null}
-let AUTH=null,A=null,SYNCT=null,SYNCO=false,AVT='me',pending=null,AUTHMODE=(()=>{try{const u=location.pathname==='/account'&&sessionStorage.getItem('nr_up');if(u)sessionStorage.removeItem('nr_up');return u?'up':'in'}catch(e){return 'in'}})(),LSTA='',AUTHCFG=null;
+let AUTH=null,A=null,SYNCT=null,SYNCO=false,pending=null,AUTHMODE=(()=>{try{const u=location.pathname==='/account'&&sessionStorage.getItem('nr_up');if(u)sessionStorage.removeItem('nr_up');return u?'up':'in'}catch(e){return 'in'}})(),LSTA='',AUTHCFG=null;
 const STDEF={auto:1,anx:1,anim:1,cz:1,gls:1,hm:1,cf:1,wm:1,ctl:1};
 const ON=(st,k)=>st[k]===undefined?STDEF[k]:!!st[k];
 const UK=()=>AUTH?'nr_u:'+AUTH.id:'nr_u:local';
@@ -13,9 +13,9 @@ function loadA(){const k=UK();A=store.get(k,null);
     if(old)A=JSON.parse(JSON.stringify(old));
     if(A)A.email=AUTH.email}
   if(!A){const old=store.get('nr_users',{}),em=store.get('nr_sess',null),o=old[em]||Object.values(old)[0];
-    A=o?{name:o.name||'Me',email:o.email||em||'local',at:o.at||Date.now(),cur:o.cur||0,pf:(o.pf||[]).map(p=>({name:p.name||'Me',list:p.list||[],prog:p.prog||{},av:p.av||'🦊',pic:'',ac:p.ac||0,gn:p.gn||[],st:Object.assign({auto:1,anim:1},p.st),at:p.at||Date.now(),rt:p.rt||{}}))}
+    A=o?{name:o.name||'Me',email:o.email||em||'local',at:o.at||Date.now(),cur:o.cur||0,pf:(o.pf||[]).map(p=>({name:p.name||'Me',list:p.list||[],prog:p.prog||{},pic:'',ac:p.ac||0,gn:p.gn||[],st:Object.assign({auto:1,anim:1},p.st),at:p.at||Date.now(),rt:p.rt||{}}))}
       :{name:(AUTH&&(AUTH.user_metadata&&(AUTH.user_metadata.full_name||AUTH.user_metadata.name)))||(AUTH?String(AUTH.email).split('@')[0]:'Me'),email:AUTH?AUTH.email:'local',at:Date.now(),cur:0,pf:[]}}
-  if(!A.pf||!A.pf.length)A.pf=[{name:String(A.name||'Me').split(' ')[0].slice(0,24)||'Me',list:[],prog:{},av:'🦊',pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}}];
+  if(!A.pf||!A.pf.length)A.pf=[{name:String(A.name||'Me').split(' ')[0].slice(0,24)||'Me',list:[],prog:{},pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}}];
   if(A.cur==null||A.cur>=A.pf.length)A.cur=0;
   store.set(k,A)}
 // A portable snapshot carries the TMDB identity behind every locally indexed title.
@@ -64,7 +64,7 @@ async function authCfg(refresh=false){if(AUTHCFG&&!refresh)return AUTHCFG;
   try{const j=SB&&await SB.auth.settings();if(j&&j.external){AUTHCFG=j;return j}}
   catch(e){}return null;
 }
-function goAuth(mode){AUTHMODE=mode||'in';if(location.hash.slice(1)==='auth')render();else location.hash='auth'}
+function goAuth(mode){AUTHMODE=mode||'in';if(location.hash.slice(1)!=='auth')location.hash='auth';else if($('#tk-box')&&!AUTH)authSwap();else render()}
 async function oauth(p){
   if(!PROV.some(x=>x[0]===p))return;
   const label=p==='google'?'Google':'Discord',status=$('#oautherr'),button=document.querySelector('[data-a="oi"][data-v="'+p+'"]');
@@ -100,29 +100,42 @@ function upPic(file,cb){
   if(!file||!/^image\/(png|jpe?g|webp|gif|avif)$/i.test(file.type||''))return toast('Pick a PNG, JPG, WebP or GIF image','err');
   if(file.size>8*1024*1024)return toast('That image is over 8 MB. Pick a smaller one','err');
   const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{try{const s=128,cv=document.createElement('canvas');cv.width=cv.height=s;const x=cv.getContext('2d');x.fillStyle='#17141F';x.fillRect(0,0,s,s);const r=Math.max(s/im.width,s/im.height);x.drawImage(im,(s-im.width*r)/2,(s-im.height*r)/2,im.width*r,im.height*r);cb(cv.toDataURL('image/jpeg',.82))}catch(e){toast('Could not read that image','err')}};im.src=fr.result};fr.onerror=()=>toast('Could not read that image','err');fr.readAsDataURL(file)}
+// ---- the ticket every sign-in and password page is printed on (css/auth.css) ----
+const OICONS={google:`<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path fill="#4285F4" d="M21.6 12.23c0-.7-.06-1.37-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.48h3.23c1.89-1.74 2.99-4.3 2.99-7.31Z"/><path fill="#34A853" d="M12 22c2.7 0 4.95-.9 6.6-2.46l-3.22-2.48c-.9.6-2.04.95-3.38.95-2.6 0-4.8-1.76-5.59-4.12H3.08v2.56A9.97 9.97 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.89a5.99 5.99 0 0 1 0-3.78V7.55H3.08a10 10 0 0 0 0 8.9l3.33-2.56Z"/><path fill="#EA4335" d="M12 5.99c1.47 0 2.79.5 3.83 1.5l2.87-2.88A9.6 9.6 0 0 0 12 2a9.97 9.97 0 0 0-8.92 5.55l3.33 2.56C7.2 7.75 9.4 5.99 12 5.99Z"/></svg>`,discord:`<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M20.3 4.7A19.6 19.6 0 0 0 15.5 3l-.6 1.2a18.3 18.3 0 0 0-5.8 0L8.5 3a19.6 19.6 0 0 0-4.8 1.7C.7 9.2-.1 13.6.3 17.9a19.8 19.8 0 0 0 5.9 3l1.3-2.1a12.5 12.5 0 0 1-2.1-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.7.4-1.4.8-2.1 1l1.3 2.1a19.8 19.8 0 0 0 5.9-3c.5-5-.8-9.3-3.4-13.2ZM8.2 15.3c-1.2 0-2.1-1.1-2.1-2.5s.9-2.5 2.1-2.5 2.1 1.1 2.1 2.5-.9 2.5-2.1 2.5Zm7.6 0c-1.2 0-2.1-1.1-2.1-2.5s.9-2.5 2.1-2.5 2.1 1.1 2.1 2.5-.9 2.5-2.1 2.5Z"/></svg>`};
+const tkFilms=()=>(L.trend||[]).filter(c=>c.b).slice(0,5).map((c,i)=>`<div class="apbg" style="--d:${(-3-(5-i)%5*9).toFixed(1)}s"><i style="background-image:${art(c.i,1)}"></i><span>Now showing: ${esc(c.t)}</span></div>`).join('');
+const tkName=()=>AUTH?String((AUTH.user_metadata&&AUTH.user_metadata.full_name)||AUTH.email||'You').split(/[ @]/)[0]:'You';
+function ticket(inner,back='#home',backTxt='Back to browsing',cls=''){
+  return `<div class="ap tkw ${cls}"><div class="tk-top"><a class="logo" href="#home" aria-label="Nightreel home">night<i>reel</i></a><a class="tk-back" href="${back}">${I('chevL')} ${backTxt}</a></div>
+<div class="tkt"><section class="tk-f" aria-hidden="true"><div id="tk-films">${tkFilms()}</div><div class="tk-n"><small>Admit one</small><b id="tk-nm">${esc(tkName())}</b><span>${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span></div></section><section class="tk-m apcard">${inner}</section></div></div>`}
+// The page redraws when the film lists arrive; only the pictures change, so nothing being typed is lost.
+function ticketFilms(){const f=$('#tk-films');if(f&&!f.children.length)f.innerHTML=tkFilms()}
+document.addEventListener('input',e=>{const t=e.target,n=$('#tk-nm');if(!n||!t.form||!t.closest('.tk-m'))return;
+  const v=t.name==='n'?t.value.trim().split(/\s+/)[0]:t.name==='e'&&!t.form.elements.n?t.value.trim().split('@')[0]:null;if(v!==null)n.textContent=v.slice(0,18)||'You'});
+const eyeB=()=>`<button type="button" class="pwv" data-a="pwv" aria-label="Show password">${I('eye')}</button>`;
+function authForm(){const up=AUTHMODE==='up';
+  return `<h1>${up?'Create your account':'Welcome back'}</h1><p class="sub">${up?'It’s free, and your list and progress follow you to every device.':'Pick up right where you left off.'}</p>
+<form id="af" class="${up?'nrp-pw':''}" novalidate>${up?'<div class="fg"><label class="tk-l" for="af-n">Name</label><input id="af-n" name="n" autocomplete="name" maxlength="40" required></div>':''}
+<div class="fg"><label class="tk-l" for="af-e">Email</label><input id="af-e" name="e" type="email" inputmode="email" autocomplete="${up?'email':'username'}" value="${esc(LSTA)}" required></div>
+<div class="fg"><div class="tk-l"><label for="af-p">Password</label>${up?'':'<button type="button" data-a="authm" data-m="fp">Forgot it?</button>'}</div><input id="af-p" name="p" type="password" ${up?'placeholder="At least 8 characters" autocomplete="new-password"':'autocomplete="current-password"'} required>${eyeB()}</div>
+${up?'<div class="nrp-meter" data-s="0"><i></i><i></i><i></i><i></i><span id="nrp-ml"></span></div>':''}<div class="err" id="er" role="alert"></div><button class="btn p">${up?'Create account':'Sign in'}</button></form>
+<div class="ohr">or continue with</div><div class="oab"></div><p id="oautherr" class="err" role="status" aria-live="polite"></p>`}
+// Google and Discord only show once their keys are set up on the server.
+function authSocial(){const b=$('.tk-m .oab');if(!b)return;const put=c=>{const h=PROV.filter(p=>c&&c.external&&c.external[p[0]]).map(p=>`<button type="button" class="social" data-a="oi" data-v="${p[0]}">${OICONS[p[0]]}<span>${p[1]}</span></button>`).join('');if(b.isConnected&&b.innerHTML!==h)b.innerHTML=h};if(AUTHCFG)put(AUTHCFG);else authCfg().then(put)}
 function authPage(){
-  const arts=(L.trend||[]).filter(c=>c.b).slice(0,5);
-  const left=`<div class="apl">${arts.map((c,i)=>`<div class="apbg" style="background-image:${art(c.i,1)};animation-delay:${(-i*9).toFixed(1)}s"></div>`).join('')}<div class="apc2"><a class="logo" href="#home">night<i>reel</i></a><p>Pick up any episode, on any device. Your list, ratings, notes and progress live in your account — not just this browser.</p><div class="apb"><span>${I('lock')} Syncs everywhere</span><span>${I('star')} Ratings &amp; notes</span><span>${I('clock')} Watch progress</span></div></div></div>`;
-  if(AUTH)return `<div class="ap">${left}<div class="apr"><div class="apcard"><h1>You’re signed in</h1><p class="sub">${esc(AUTH.email)}</p><a class="btn p" style="justify-content:center" href="#home">Browse Nightreel</a><div class="rowb" style="margin-top:12px"><a class="btn" href="#profile">Profile &amp; settings</a><button class="btn" data-a="out">Sign out</button></div></div></div></div>`;
+  if(AUTH)return ticket(`<h1>You’re signed in</h1><p class="sub">${esc(AUTH.email)}</p><a class="btn p nrp-w" href="#home">Browse Nightreel</a><div class="rowb" style="margin-top:12px"><a class="btn" href="#profile">Profile &amp; settings</a><button class="btn" data-a="out">Sign out</button></div>`);
   const up=AUTHMODE==='up';
-  const en=PROV;
-  const icons={google:`<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path fill="#4285F4" d="M21.6 12.23c0-.7-.06-1.37-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.48h3.23c1.89-1.74 2.99-4.3 2.99-7.31Z"/><path fill="#34A853" d="M12 22c2.7 0 4.95-.9 6.6-2.46l-3.22-2.48c-.9.6-2.04.95-3.38.95-2.6 0-4.8-1.76-5.59-4.12H3.08v2.56A9.97 9.97 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.89a5.99 5.99 0 0 1 0-3.78V7.55H3.08a10 10 0 0 0 0 8.9l3.33-2.56Z"/><path fill="#EA4335" d="M12 5.99c1.47 0 2.79.5 3.83 1.5l2.87-2.88A9.6 9.6 0 0 0 12 2a9.97 9.97 0 0 0-8.92 5.55l3.33 2.56C7.2 7.75 9.4 5.99 12 5.99Z"/></svg>`,discord:`<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M20.3 4.7A19.6 19.6 0 0 0 15.5 3l-.6 1.2a18.3 18.3 0 0 0-5.8 0L8.5 3a19.6 19.6 0 0 0-4.8 1.7C.7 9.2-.1 13.6.3 17.9a19.8 19.8 0 0 0 5.9 3l1.3-2.1a12.5 12.5 0 0 1-2.1-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.7.4-1.4.8-2.1 1l1.3 2.1a19.8 19.8 0 0 0 5.9-3c.5-5-.8-9.3-3.4-13.2ZM8.2 15.3c-1.2 0-2.1-1.1-2.1-2.5s.9-2.5 2.1-2.5 2.1 1.1 2.1 2.5-.9 2.5-2.1 2.5Zm7.6 0c-1.2 0-2.1-1.1-2.1-2.5s.9-2.5 2.1-2.5 2.1 1.1 2.1 2.5-.9 2.5-2.1 2.5Z"/></svg>`};
-  const ob=p=>`<button type="button" class="social social-${p[0]}" data-a="oi" data-v="${p[0]}">${icons[p[0]]}<span>Continue with ${p[1]}</span></button>`;
-  let f='';
-  f=`<div class="oab">${en.map(ob).join('')}</div><p id="oautherr" class="err" role="status" aria-live="polite"></p><div class="ohr">or use email</div><form id="af">${up?'<div class="fg"><input name="n" placeholder="Name" autocomplete="name" required></div>':''}<div class="fg"><input name="e" type="email" placeholder="Email" autocomplete="email" value="${esc(LSTA)}" required></div><div class="fg"><input name="p" type="password" placeholder="${up?'Password (8+ characters)':'Password'}" autocomplete="${up?'new-password':'current-password'}" required${up?' minlength="8"':''}><button type="button" class="pwv" data-a="pwv" aria-label="Show password">${I('eye')}</button></div>${up?'<div class="fg"><input name="p2" type="password" placeholder="Confirm password" autocomplete="new-password" required minlength="8"><button type="button" class="pwv" data-a="pwv" aria-label="Show password">'+I('eye')+'</button></div>':''}<div class="err" id="er"></div><button class="btn p" style="width:100%;justify-content:center">${up?'Create account':'Sign in'}</button></form>`;
-  const head=up?'Create your account':'Welcome back';
-  const sub='Your account syncs the list, ratings and progress to every device.';
-  const foot=up?'<button data-a="authm" data-m="in">Already have an account? Sign in</button>':'<button data-a="authm" data-m="fp">Forgot password?</button>';
-  return `<div class="ap">${left}<div class="apr"><a class="apback" href="#home">${I('chevL')} Back to browsing</a><div class="apcard"><h1>${head}</h1><p class="sub">${sub}</p><div class="tabs"><button data-a="authm" data-m="in" class="${up?'':'on'}">Sign in</button><button data-a="authm" data-m="up" class="${up?'on':''}">Create account</button></div>${f}<p class="afoot">${foot} · <a href="#home">keep browsing as guest</a></p></div></div></div>`;
-}
+  return ticket(`<div class="tabs"><button data-a="authm" data-m="in" aria-pressed="${!up}" class="${up?'':'on'}">Sign in</button><button data-a="authm" data-m="up" aria-pressed="${up}" class="${up?'on':''}">Create account</button></div><div id="tk-box">${authForm()}</div>`,'#home','Keep browsing',up?'up':'')}
+// Switching between the two forms keeps the ticket in place and keeps what was typed.
+function authSwap(){const box=$('#tk-box'),f=$('#af'),up=AUTHMODE==='up',keep={e:f.elements.e.value,p:f.elements.p.value};
+  $('.tkw').classList.toggle('up',up);document.querySelectorAll('.tk-m .tabs button').forEach(b=>{const on=(b.dataset.m==='up')===up;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  box.innerHTML=authForm();const n=$('#af').elements;n.e.value=keep.e;n.p.value=keep.p;if(up&&keep.p)n.p.dispatchEvent(new Event('input',{bubbles:true}));$('#tk-nm').textContent=up?'You':keep.e.split('@')[0].slice(0,18)||'You';authBind()}
 function authBind(){
   const up=AUTHMODE==='up';
-  const F=$('#af');if(!F||F.onsubmit)return;
+  authSocial();const F=$('#af');if(!F||F.onsubmit)return;
   F.onsubmit=async ev=>{ev.preventDefault();const fm=new FormData(F),er=$('#er'),btn=F.querySelector('.btn'),em=String(fm.get('e')||'').trim().toLowerCase(),pw=String(fm.get('p')||'');er.textContent='';
     if(!SB){er.textContent='The sign-in service didn’t load — check your connection and reload.';return}
     if(up){if(!okE(em))return er.textContent='That doesn’t look like a real email address.';
       if(pw.length<8)return er.textContent='Password needs at least 8 characters.';
-      if(pw!==String(fm.get('p2')||''))return er.textContent='Passwords don’t match.';
       btn.disabled=true;btn.textContent='Creating account…';
       try{const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{name:String(fm.get('n')||'').trim().slice(0,40)||'Me'},emailRedirectTo:location.href.split('#')[0]}});
         btn.disabled=false;btn.textContent='Create account';
@@ -136,29 +149,29 @@ function authBind(){
       LSTA='';afterSignIn(data.user)}catch(e){btn.disabled=false;btn.textContent='Sign in';er.textContent='Could not reach the sign-in service.'}};
 }
 const GM={M:{Action:28,Adventure:12,Animation:16,Comedy:35,Crime:80,Drama:18,Family:10751,Fantasy:14,Horror:27,Mystery:9648,Romance:10749,'Sci-Fi':878,Thriller:53},S:{Action:10759,Comedy:35,Crime:80,Drama:18,Family:10751,Mystery:9648,'Sci-Fi':10765,Fantasy:10765},A:{Action:10759,Comedy:35,Drama:18,Fantasy:10765,Mystery:9648}};
-const AV=['🦊','🐼','🐙','🦄','🐲','🚀','🎧','🌙','🍿','👾','🔥','🌊'];
 const PAL=[['#8B7BFF','#FF7AA8'],['#5CE1E6','#8B7BFF'],['#FFB86B','#FF5C8A'],['#7CE3A8','#5CE1E6'],['#FF6B6B','#FFB86B'],['#C084FC','#60A5FA']];
 const GEN=['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Family','Fantasy','History','Horror','Mystery','Romance','Sci-Fi','Thriller','War'];
 const MO=[['Action','zap',10],['Sci-Fi','rocket',200],['Romance','heart',330],['Comedy','smile',45],['Horror','ghost',280],['Fantasy','wand',150],['Crime','search',20],['Family','users',90]];
 const moods=()=>`<section class="row"><h2>Browse by mood</h2><div class="tiles">${MO.map(m=>`<button class="tile" data-a="mood" data-g="${m[0]}" style="--h:${m[2]}">${m[0]}<span>${I(m[1])}</span></button>`).join('')}</div></section>`;
-const avs=u=>`<div class="avs">${AV.map(v=>`<button data-a="av" data-v="${v}" class="${u.av===v?'on':''}">${v}</button>`).join('')}</div>`;
+// One photo per person: their upload, or the picture that came with Google or Discord. No photo = a plain person icon.
+const picOf=u=>{const m=(AUTH&&AUTH.user_metadata)||{},p=u.pic||(A&&typeof A.av==='string'&&A.av.startsWith('data:image/')?A.av:'')||m.avatar||m.picture||'';return /^(data:image\/|https:\/\/)/.test(p)?p:''};
+const picTag=u=>{const p=picOf(u);return p?`<img src="${esc(p)}" alt="">`:I('user')};
 const gch=u=>`<div class="chips" style="padding:0;margin:0">${GEN.map(g=>`<button data-a="gn" data-g="${g}" class="${u.gn.includes(g)?'on':''}">${g}</button>`).join('')}</div>`;
-function onboard(){const u=me();$('#au').innerHTML=`<div class="au"><button class="x" data-a="cl" aria-label="Close">${I('x')}</button><h2>Welcome, ${esc(u.name)}</h2><p>Add a photo, pick an avatar and tell us what you like — Home will tune itself.</p><div class="rowb" style="margin:0 0 12px"><button class="btn" data-a="avup" data-t="me">${I('camera')} Upload a photo</button></div>${avs(u)}${gch(u)}<button class="btn p" style="width:100%;justify-content:center;margin-top:16px" data-a="done">Let’s go</button></div>`;$('#au').classList.add('o')}
+function onboard(){const u=me();$('#au').innerHTML=`<div class="au"><button class="x" data-a="cl" aria-label="Close">${I('x')}</button><h2>Welcome, ${esc(u.name)}</h2><p>Add a photo and tell us what you like. Home will tune itself.</p><div class="onb-pic"><button class="bigav" data-a="avup" aria-label="Upload a photo">${picTag(u)}</button><button class="btn" data-a="avup">${I('camera')} ${picOf(u)?'Change photo':'Upload a photo'}</button></div>${gch(u)}<button class="btn p" style="width:100%;justify-content:center;margin-top:16px" data-a="done">Let’s go</button></div>`;$('#au').classList.add('o')}
 function profile(){const u=me();if(!u)return '<div class="pg"><h1>Profile &amp; settings</h1><p class="empty">Something went wrong loading your profile — reload the page.</p></div>';
   const st=u.st,trow=(k,l,d)=>`<button class="tg${ON(st,k)?' on':''}" data-a="tg" data-k="${k}" aria-pressed="${ON(st,k)}"><span>${l}${d?`<small>${d}</small>`:''}</span><i></i></button>`;
   const vs=Object.entries(u.prog),hrs=(vs.reduce((a,[i,p])=>a+p.t,0)/3600).toFixed(1),fin=vs.filter(([i,p])=>C[i]&&done(p,C[i])).length;
   const gc={};[...Object.keys(u.prog),...u.list].forEach(i=>{const c=C[i];if(c)c.g.forEach(g=>gc[g]=(gc[g]||0)+1)});
   const tg=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,5),gmx=tg.length?tg[0][1]:1;
-  const AM=(AUTH&&(AUTH.user_metadata&&(AUTH.user_metadata.avatar||AUTH.user_metadata.picture)))||((A&&typeof A.av==='string'&&A.av.slice(0,5)==='data:')?A.av:'')||(u.pic||''),prov=AUTH?((AUTH.app_metadata&&AUTH.app_metadata.providers&&AUTH.app_metadata.providers[0])||'email'):'';
+  const prov=AUTH?((AUTH.app_metadata&&AUTH.app_metadata.providers&&AUTH.app_metadata.providers[0])||'email'):'';
   const psz=st.psz===undefined?1:st.psz,hm=st.home||'home';
   return `<div class="pg"><h1>Profile &amp; settings</h1>
-<div class="pcard"><button class="bigav" data-a="avup" data-t="acct" style="cursor:pointer;overflow:hidden;${AM?`background:url('${AM}') center/cover`:''}" aria-label="Change account photo">${AM?'':(u.av)}</button><div><h1>${esc(A.name)}</h1><p class="mu">${AUTH?esc(AUTH.email)+' · '+esc(prov)+' account':'Guest on this device'} · joined ${new Date(A.at).toLocaleDateString()}</p>${AUTH?'':`<div class="rowb" style="margin-top:12px"><button class="btn p" data-a="auth" data-m="in">Sign in</button><button class="btn" data-a="auth" data-m="up">Create account</button></div><p class="mu" style="margin:10px 0 0;font-size:13px">Signing in moves this device’s list and history into your account and syncs it everywhere.</p>`}</div></div>
+<div class="pcard"><button class="bigav" data-a="avup" aria-label="Upload a photo">${picTag(u)}</button><div><h1>${esc(A.name)}</h1><p class="mu">${AUTH?esc(AUTH.email)+' · '+esc(prov)+' account':'Guest on this device'} · joined ${new Date(A.at).toLocaleDateString()}</p>${AUTH?'':`<div class="rowb" style="margin-top:12px"><button class="btn p" data-a="auth" data-m="in">Sign in</button><button class="btn" data-a="auth" data-m="up">Create account</button></div><p class="mu" style="margin:10px 0 0;font-size:13px">Signing in moves this device’s list and history into your account and syncs it everywhere.</p>`}</div></div>
 <div class="stats"><div><b>${u.list.length}</b>In My List</div><div><b>${vs.length}</b>Started</div><div><b>${fin}</b>Finished</div><div><b>${hrs}</b>Estimated hours</div></div>
 <div class="pgrid">
 <section class="pn"><h3>Profile</h3>
 <input id="nm" value="${esc(u.name)}" maxlength="24" aria-label="Profile name" placeholder="Profile name">
-<div class="rowb" style="margin:10px 0 14px"><button class="btn" data-a="avup" data-t="me">${I('camera')} Upload photo</button>${u.pic?'<button class="btn dng" data-a="rmpic">Remove photo</button>':''}<button class="btn p" data-a="sv">Save name</button></div>
-${avs(u)}</section>
+<div class="rowb" style="margin:10px 0 14px"><button class="btn" data-a="avup">${I('camera')} ${picOf(u)?'Change photo':'Upload photo'}</button>${picOf(u)?'<button class="btn dng" data-a="rmpic">Remove photo</button>':''}<button class="btn p" data-a="sv">Save name</button></div></section>
 ${window.NR_APPEAR?NR_APPEAR(u):''}
 <section class="pn"><h3>Behaviour</h3>
 ${trow('spr','Blur episode spoilers','Hide episode descriptions until you hover over them')}
@@ -182,5 +195,5 @@ function acct(){const u=me(),r=document.documentElement.style;
   document.body.classList.toggle('wm0',!!u&&!ON(st,'wm'));
   ['psz0','psz1','psz2'].forEach(c=>document.body.classList.remove(c));
   if(u)document.body.classList.add('psz'+(st.psz===undefined?1:st.psz));
-  $('#pf').innerHTML=u?(u.pic?`<img src="${u.pic}" alt="${esc(u.name)}">`:u.av):'?';
+  $('#pf').innerHTML=u?picTag(u):I('user');
   $('#menu').innerHTML=`<p>${esc(OIDN())}</p><a href="#profile">Profile &amp; settings</a><a href="#list">My List</a><a href="#history">Watch history</a><hr>${AUTH?'<button data-a="out">Sign out</button>':'<button data-a="auth" data-m="in">Sign in</button><button data-a="auth" data-m="up">Create account</button>'}`}

@@ -15,7 +15,7 @@ body::after{width:66vw;height:66vw;right:-24vw;bottom:-30vw;opacity:.16;animatio
 :is(.menu,#ntf,.mm,#nrpop,#hpv,.rsd,.au,.cmk,.pk,#tabbar,.dp){background:var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),0 24px 60px oklch(0 0 0/.55)}
 :is(.menu,#ntf,.mm,#nrpop,.rsd){background:oklch(.13 0 0/.78)}
 /* these sit on the page light, so they need no blur of their own */
-:is(.pn,.availability,.empty-scene,.shf-l>*,.nrf-svcbar,.nrf-wrb,.nrd-card,.nrf-ri,.nrf-hero2,.nt-i,.nrf-day){background:var(--gls2);box-shadow:var(--edge)}
+:is(.pn,.empty-scene,.shf-l>*,.nrf-wrb,.nrd-card,.nrf-ri,.nrf-hero2,.nt-i,.nrf-day){background:var(--gls2);box-shadow:var(--edge)}
 .shf-l>*:hover,.nrd-card.on{background:oklch(1 0 0/.12)}
 .btn,.gbtn{background:oklch(1 0 0/.1);box-shadow:var(--edge)}.btn:hover,.gbtn:hover{background:oklch(1 0 0/.18)}
 .btn.p,.gbtn.pri{box-shadow:none}

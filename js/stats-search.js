@@ -70,7 +70,7 @@ function extras(id){const c=C[id],md=$('#md .md');if(!c||!md)return;const aside=
   if(fact&&c.det){let rows='';if(c.mt==='movie'&&c.m)rows=`<div><dt>Runtime</dt><dd>${fmtH(c.m)}</dd></div><div><dt>Start now, ends</dt><dd>${new Date(Date.now()+c.m*60000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</dd></div>`;
     else if(c.mt==='tv'&&c.ep>1)rows=`<div><dt>Episodes</dt><dd>${c.ep}</dd></div><div><dt>Binge time</dt><dd>≈ ${fmtH(c.ep*c.m)}</dd></div>`;fact.insertAdjacentHTML('beforeend',rows)}
   const t=encodeURIComponent(c.t),ty=encodeURIComponent(c.t+(c.y?' '+c.y:''));
-  const links=[['TMDB','https://www.themoviedb.org/'+c.mt+'/'+c.tid],['IMDb','https://www.imdb.com/find/?q='+ty],c.mt==='movie'?['Letterboxd','https://letterboxd.com/search/'+t+'/']:null,['JustWatch','https://www.justwatch.com/us/search?q='+t],['Trailers','https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' '+(c.y||'')+' trailer')]].filter(Boolean);
+  const links=[['TMDB','https://www.themoviedb.org/'+c.mt+'/'+c.tid],['IMDb','https://www.imdb.com/find/?q='+ty],c.mt==='movie'?['Letterboxd','https://letterboxd.com/search/'+t+'/']:null,['Trailers','https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' '+(c.y||'')+' trailer')]].filter(Boolean);
   aside.insertAdjacentHTML('beforeend','<div class="v3links"><p class="setlb">Look it up</p>'+links.map(([l,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${l} ${I('external')}</a>`).join('')+'</div>')}
 const _d=detail;detail=function(id){_d.apply(this,arguments);try{extras(id)}catch(e){}};
 // ---- account menu link ----

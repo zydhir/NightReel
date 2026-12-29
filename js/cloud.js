@@ -4,15 +4,17 @@
 (()=>{
 // Signing in, passwords and admin live on /account, where the server blocks every ad script (see cloudflare/worker.js).
 // Going to one of those pages, or leaving them, loads a fresh page so nothing from an ad can come along.
-const SAFE=location.pathname==='/account',move=()=>{const priv=/^#(auth|forgot|reset|recovery|admin)$/.test(location.hash);if(priv===SAFE)return;
-  try{if(typeof AUTHMODE!=='undefined'&&AUTHMODE==='up')sessionStorage.setItem('nr_up','1')}catch(e){} // open on "Create account" there too
-  document.documentElement.style.visibility='hidden';location.replace((priv?'/account'+location.search:'/')+location.hash)};
+let user=null,akey=''; // akey = admin key: kept in memory only, gone when this page closes
+const SAFE=location.pathname==='/account',move=e=>{const priv=/^#(auth|forgot|reset|recovery|admin)$/.test(location.hash);if(priv===SAFE)return;if(e)e.stopImmediatePropagation();
+  try{if(!SAFE&&typeof AUTHMODE!=='undefined'&&AUTHMODE==='up')sessionStorage.setItem('nr_up','1')}catch(e){} // open on "Create account" there too
+  const go=()=>{document.documentElement.style.visibility='hidden';location.replace((priv?'/account'+location.search:'/')+location.hash)},t=document.querySelector('.tkw');
+  // Signed in and heading home: tear the ticket first.
+  if(e&&t&&location.hash==='#home'&&user&&!document.body.classList.contains('calm')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.append(t);t.classList.add('go');setTimeout(go,700)}else go()};
 addEventListener('hashchange',move);move();
-let akey=''; // admin key: kept in memory only, gone when this page closes
 const KEY='sb-nightreel-auth-token',ls=window.localStorage;
 const mark=u=>{try{u?ls.setItem(KEY,JSON.stringify({user:u})):ls.removeItem(KEY)}catch(e){}},marked=()=>{try{return (JSON.parse(ls.getItem(KEY)||'null')||{}).user||null}catch(e){return null}};
 try{for(const k of Object.keys(ls))if(/^sb-.*-auth-token/.test(k)&&k!==KEY)ls.removeItem(k)}catch(e){} // tokens left by the old service
-let user=null,admin=false;const subs=new Set();
+let admin=false;const subs=new Set();
 const sess=()=>user?{user}:null,emit=ev=>{for(const f of [...subs])try{f(ev,sess())}catch(e){console.error(e)}};
 function set(u,ev){user=u;mark(u);emit(ev)}
 async function api(path,body){

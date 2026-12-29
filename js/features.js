@@ -1,9 +1,9 @@
 // Nightreel · Discover features: Group Pick (live rooms), Swipe mode, Daily movie game, Tonight picker,
-// actor/director pages, franchise watch order, "only on my services" filter, Wrapped and release calendar.
-// Self-contained: wraps render(), T(), loadPerson() and chkRem() like the other layers. Does not touch the player or ads.
+// actor/director pages, franchise watch order, Wrapped and release calendar.
+// Self-contained: wraps render(), loadPerson() and chkRem() like the other layers. Does not touch the player or ads.
 (()=>{
 const D=document,$$=(s,r=D)=>[...r.querySelectorAll(s)];
-const T0=T; // unfiltered TMDB request (Group Pick and the daily game must be identical for everyone)
+const T0=T;
 const IMG=(s,p)=>'https://image.tmdb.org/t/p/'+s+p;
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -24,31 +24,6 @@ const ytFrame=k=>`<iframe src="https://www.youtube-nocookie.com/embed/${k}?autop
 async function trailerSheet(host,c){if(!host||!c)return;const k=await ytKey(c);if(!k||!/^[\w-]{6,20}$/.test(k))return toast('No trailer for this title yet','err');
   let s=host.querySelector('.nrf-trl');if(!s){s=D.createElement('div');s.className='nrf-trl';host.append(s)}
   s.innerHTML=`<div class="nrf-trl-in"><div class="nrf-trl-v">${ytFrame(k)}</div><div class="nrf-trl-b"><b>${esc(c.t)}</b><button class="btn" data-nrf="trlx">${I('x')} Close trailer</button></div></div>`}
-
-// ---------- "Only on my services" ----------
-const region=()=>(me()&&me().st&&me().st.region)||store.get('nr_region','US');
-const svcList=()=>{const u=me();return (u&&u.st&&Array.isArray(u.st.svc)?u.st.svc:store.get('nr_svc',[]))};
-const svcOn=()=>{const u=me(),on=u&&u.st&&u.st.svcOn!==undefined?u.st.svcOn:store.get('nr_svcon',1),l=svcList();return on&&l.length?l:null};
-function svcSet(ids,on){const u=me();if(u){u.st.svc=ids;u.st.svcOn=on?1:0;save()}store.set('nr_svc',ids);store.set('nr_svcon',on?1:0);
-  LD=0;render();loadAll().then(()=>render())}
-const SVCMAP={'/movie/popular':['/discover/movie','&sort_by=popularity.desc&vote_count.gte=150'],'/movie/top_rated':['/discover/movie','&sort_by=vote_average.desc&vote_count.gte=300'],
-  '/movie/now_playing':['/discover/movie','&sort_by=primary_release_date.desc&vote_count.gte=40&primary_release_date.lte=TODAY'],'/tv/popular':['/discover/tv','&sort_by=popularity.desc&vote_count.gte=100'],
-  '/trending/all/week':['/discover/movie','&sort_by=popularity.desc&vote_count.gte=300&primary_release_date.gte=YEARAGO']};
-T=function(p,x=''){const s=svcOn();if(!s)return T0(p,x);let tag=false;
-  if(SVCMAP[p]){const m=SVCMAP[p];tag=p.startsWith('/trending');x=m[1].replace('TODAY',today()).replace('YEARAGO',(new Date().getFullYear()-2)+today().slice(4))+x.replace(/&sort_by=[^&]*/,'');p=m[0]}
-  if(/^\/discover\/(movie|tv)$/.test(p)&&!/with_watch_providers/.test(x))x+='&with_watch_providers='+s.join('|')+'&watch_region='+region()+'&with_watch_monetization_types=flatrate|free|ads';
-  const r=T0(p,x);return tag?r.then(j=>({...j,results:(j.results||[]).map(o=>({...o,media_type:'movie'}))})):r};
-let PROV=null;
-async function servicesPage(){show(`<div class="pg nrf-pg" id="nrf-root"><div class="page-heading"><div><h1>My services</h1><p>Pick the streaming services you pay for. Home rows and browse pages will only show what you can actually watch.</p></div></div>
-  <div class="nrf-svc-top"><label>Region <select id="nrf-reg" aria-label="Region">${REGIONS.map(([c,n])=>`<option value="${c}"${c===region()?' selected':''}>${n}</option>`).join('')}</select></label><span class="nrf-grow"></span><button class="btn" data-nrf="svc-off">${svcOn()?'Turn filter off':'Filter is off'}</button><button class="btn p" data-nrf="svc-save">${I('check')} Save</button></div>
-  <div class="nrf-svc" id="nrf-svc">${'<div class="nrf-svc-t sk"></div>'.repeat(12)}</div></div>`);
-  try{const r=region(),j=await T0('/watch/providers/movie','&watch_region='+r),pr=(o)=>((o.display_priorities||{})[r]??o.display_priority??99);
-    PROV=(j.results||[]).filter(o=>o.logo_path).sort((a,b)=>pr(a)-pr(b)).slice(0,36);const on=new Set(svcList());if(!$('#nrf-svc'))return;
-    $('#nrf-svc').innerHTML=PROV.map(o=>`<button class="nrf-svc-t${on.has(o.provider_id)?' on':''}" data-nrf="svc-t" data-id="${o.provider_id}" aria-pressed="${on.has(o.provider_id)}"><img alt="" loading="lazy" src="${IMG('w92',o.logo_path)}"><span>${esc(o.provider_name)}</span><i>${I('check')}</i></button>`).join('')}
-  catch(e){if($('#nrf-svc'))$('#nrf-svc').innerHTML='<p class="empty">Could not load streaming services. Check your connection.</p>'}}
-function svcBar(){const s=svcOn(),names=store.get('nr_svcn',{});
-  if(s)return `<div class="nrf-svcbar on">${I('tv')}<span>Only showing what’s on <b>${esc(s.map(id=>names[id]||'your services').slice(0,3).join(', '))}${s.length>3?' +'+(s.length-3):''}</b></span><a href="#services">Change</a><button data-nrf="svc-off">Show everything</button></div>`;
-  return svcList().length?`<div class="nrf-svcbar">${I('tv')}<span>Your services filter is off.</span><button data-nrf="svc-onq">Turn on</button></div>`:`<div class="nrf-svcbar">${I('tv')}<span>Only want what you can actually watch?</span><a href="#services">Pick my services</a></div>`}
 
 // ---------- Swipe deck (used by Swipe mode and Group Pick) ----------
 let DECK=null;
@@ -264,7 +239,7 @@ function drawCal(){const el=$('#nrf-cal');if(!el)return;const {y,m}=CAL,list=CAL
   dl.innerHTML=`<h3 class="nrf-calh">${CAL.sel?new Date(y,m,CAL.sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'All of '+MON[m]}${CAL.sel?' <button class="nrf-link" data-nrf="cal-d" data-d="0">Show whole month</button>':''}</h3>`+(show2.length?`<div class="nrf-rel">${show2.map(c=>{const on=!!(u&&u.rm&&u.rm[c.i]),fut=c.rd>=td;
     return `<div class="nrf-ri"><button class="nrf-rip" data-a="open" data-id="${c.i}"><img loading="lazy" alt="" src="${IMG('w154',c.p)}"></button><div><small>${new Date(c.rd+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}${fut?'':' · Out now'}</small><b>${esc(c.t)}</b><span class="mu">${esc(c.g.slice(0,2).join(' · '))}</span></div>${fut?`<button class="nrf-bell${on?' on':''}" data-nrf="rem" data-id="${c.i}" aria-pressed="${on}" aria-label="${on?'Remove reminder':'Remind me'}">${I('bell')}</button>`:''}</div>`}).join('')}</div>`:'<p class="empty">No releases on this day.</p>')}
 function notifyDue(list){if(!list.length||!('Notification' in window)||Notification.permission!=='granted')return;
-  list.slice(0,3).forEach(c=>{const opt={body:'You asked Nightreel to remind you. Tap to see where to watch.',icon:'img/icon-192.png',tag:'nr-rel-'+c.mt+c.tid};
+  list.slice(0,3).forEach(c=>{const opt={body:'You asked Nightreel to remind you. Tap to open it.',icon:'img/icon-192.png',tag:'nr-rel-'+c.mt+c.tid};
     try{const n=new Notification(c.t+' is out now',opt);n.onclick=()=>{focus();detail(c.i)}}catch(e){if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(c.t+' is out now',opt)).catch(()=>{})}})}
 const _cr=chkRem;chkRem=function(){const u=me(),t=today(),due=u&&u.rm?Object.keys(u.rm).map(i=>C[i]).filter(c=>c&&c.rd&&c.rd<=t):[];_cr.apply(this,arguments);notifyDue(due)};
 setInterval(()=>{if(!D.hidden)chkRem()},30*60e3);
@@ -328,14 +303,14 @@ async function wrapSave(){if(!WR)return;const s=WR.s[WR.i];toast('Preparing imag
   const u=URL.createObjectURL(b),a=D.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Image saved','ok')}
 
 // ---------- Discover hub ----------
-const HUB=[['trailers','play','Trailers','Full-screen trailers, one after another',25],['mixer','sliders','Vibe mixer','Drag to a mood and get films that match',310],['night','moon','Movie night','Tell us when to stop and we fill the evening',265],['time','rewind','Time machine','The biggest films of any year since 1930',75],['versus','trophy','Higher or Lower','Which film made more money? Keep the streak',150],['pick','users','Group Pick','Swipe with friends until you all match on one movie',280],['swipe','zap','Swipe mode','Poster by poster. Right to save, left to skip',330],['daily','eye','Daily movie','Guess the blurry poster. New one every day',20],['tonight','moon','Tonight picker','Three taps, three picks, trailers ready',250],['franchises','list','Watch order','Marvel, Star Wars and more in the right order',200],['calendar','calendar','Release calendar','Month view with release-day alerts',160],['services','tv','My services','Only show what you can actually watch',120],['wrapped','sparkles','Wrapped','Your year in movies, ready for your story',300]];
+const HUB=[['trailers','play','Trailers','Full-screen trailers, one after another',25],['mixer','sliders','Vibe mixer','Drag to a mood and get films that match',310],['night','moon','Movie night','Tell us when to stop and we fill the evening',265],['time','rewind','Time machine','The biggest films of any year since 1930',75],['versus','trophy','Higher or Lower','Which film made more money? Keep the streak',150],['pick','users','Group Pick','Swipe with friends until you all match on one movie',280],['swipe','zap','Swipe mode','Poster by poster. Right to save, left to skip',330],['daily','eye','Daily movie','Guess the blurry poster. New one every day',20],['tonight','moon','Tonight picker','Three taps, three picks, trailers ready',250],['franchises','list','Watch order','Marvel, Star Wars and more in the right order',200],['calendar','calendar','Release calendar','Month view with release-day alerts',160],['wrapped','sparkles','Wrapped','Your year in movies, ready for your story',300]];
 const hubTile=([r,ic,t,s,h],extra)=>`<a class="nrf-hub-t" href="#${r}"${r==='tonight'?' data-nrf="tn-open-hub"':''} style="--h:${h}"><span class="nrf-hub-i">${I(ic)}</span><b>${t}</b><small>${extra||s}</small></a>`;
 const dailyLine=()=>{const s=dgState();return s.done?(s.win?'Solved today':'Try again tomorrow')+' · '+dgStreak()+' day streak':dgStreak()?dgStreak()+' day streak. Keep it alive':'Today’s puzzle is ready'};
 function hubPage(){show(`<div class="pg nrf-pg" id="nrf-root"><div class="page-heading"><div><h1>Discover</h1><p>Games, guided picks and smarter ways to find tonight’s watch.</p></div></div><div class="nrf-hub">${HUB.map(t=>hubTile(t,t[0]==='daily'?dailyLine():'')).join('')}</div></div>`)}
 const strip=()=>window.NR_SHELF?NR_SHELF():`<section class="row nrf-strip"><h2>Play and pick</h2><div class="nrf-hub mini">${HUB.filter(t=>['daily','pick','swipe','tonight'].includes(t[0])).map(t=>hubTile(t,t[0]==='daily'?dailyLine():'')).join('')}</div></section>`;
 
 // ---------- routing ----------
-const MINE=['discover','pick','swipe','daily','franchises','calendar','services','wrapped'];KN.push(...MINE,'tonight');
+const MINE=['discover','pick','swipe','daily','franchises','calendar','wrapped'];KN.push(...MINE,'tonight');
 const isMine=r=>MINE.includes(r)||!!(window.NR_ROUTES&&NR_ROUTES[r])||/^pick-[A-Z0-9]{4,8}$/.test(r)||/^f-[a-z]+$/.test(r);
 const navBase=r=>/^(pick-|f-)/.test(r)?(r[0]==='f'?'franchises':'pick'):r;
 let LASTR='';
@@ -344,11 +319,10 @@ function show(html,full){SEEN.clear();GR=null;io.disconnect();const ht=$('#nr-ho
   $$('#nl a,.dp a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(r!=='trailers'&&isMine(r)?'discover':r)));
   $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tb===(r==='trailers'?r:'discover')))}
 function route(r){if(window.NR_ROUTES&&NR_ROUTES[r])return NR_ROUTES[r]();if(r==='discover')return hubPage();if(r==='pick')return pickHub();if(r.startsWith('pick-'))return roomPage(r.slice(5));if(r==='swipe')return swipePage();
-  if(r==='daily')return dailyPage();if(r==='franchises')return frHub();if(r.startsWith('f-'))return frPage(r.slice(2));if(r==='calendar')return calPage();if(r==='services')return servicesPage();if(r==='wrapped')return wrappedPage()}
+  if(r==='daily')return dailyPage();if(r==='franchises')return frHub();if(r.startsWith('f-'))return frPage(r.slice(2));if(r==='calendar')return calPage();if(r==='wrapped')return wrappedPage()}
 function post(r){const a=$('#app');if(!a||q)return;
-  if(r==='home'&&LD&&!a.querySelector('.nrf-strip')){const first=a.firstElementChild;const top=first&&first.querySelector('.rk');if(top)top.closest('.row').insertAdjacentHTML('afterend',strip()+svcBar());else if(first)first.insertAdjacentHTML('afterbegin',strip()+svcBar())
+  if(r==='home'&&LD&&!a.querySelector('.nrf-strip')){const first=a.firstElementChild;const top=first&&first.querySelector('.rk');if(top)top.closest('.row').insertAdjacentHTML('afterend',strip());else if(first)first.insertAdjacentHTML('afterbegin',strip())
     const mh=[...a.querySelectorAll('.row h2')].find(h=>h.textContent==='Browse by mood');if(mh&&!mh.querySelector('button'))mh.insertAdjacentHTML('beforeend',`<button class="nrf-gp" data-nrf="tn-start">${I('target')} Help me pick</button>`)}
-  else if((r==='movies'||r==='series'||r==='anime')&&svcOn()){const h=a.querySelector('.pg>h1');if(h&&!a.querySelector('.nrf-svcbar'))h.insertAdjacentHTML('afterend',svcBar())}
   else if(r==='soon'){const h=a.querySelector('.page-heading');if(h&&!h.querySelector('[href="#calendar"]'))h.insertAdjacentHTML('beforeend',`<a class="btn" href="#calendar">${I('calendar')} Month view</a>`)}
   else if(r==='stats'){const p=a.querySelector('.pg');if(p&&!p.querySelector('.nrf-wrb'))(p.querySelector('.page-heading')||p.firstElementChild).insertAdjacentHTML('afterend',`<a class="nrf-wrb" href="#wrapped"><span>${I('sparkles')}</span><div><b>Your ${new Date().getFullYear()} Wrapped is ready</b><small>Top genre, most-watched actor and your movie personality, as story-ready slides.</small></div>${I('chevR')}</a>`)}}
 const _r=render;render=function(){const r=location.hash.slice(1)||'home';
@@ -361,7 +335,7 @@ const _r=render;render=function(){const r=location.hash.slice(1)||'home';
 D.addEventListener('submit',e=>{const f=e.target.closest('[data-nrf-form]');if(!f)return;e.preventDefault();
   if(f.dataset.nrfForm==='join'){const v=($('#nrf-code').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<4)return toast('Enter the room code from your friend’s link','err');location.hash='pick-'+v}
   else if(f.dataset.nrfForm==='name'){const v=($('#nrf-nm').value||'').trim().slice(0,20);if(!v)return toast('Add a name first','err');store.set('nr_gpname',v);LASTR='';render()}});
-D.addEventListener('change',e=>{const t=e.target;if(t.id==='nrf-reg'){store.set('nr_region',t.value);const u=me();if(u){u.st.region=t.value;save()}servicesPage()}else if(t.id==='nrf-ps'){PST.s=t.value;drawFilm()}});
+D.addEventListener('change',e=>{const t=e.target;if(t.id==='nrf-ps'){PST.s=t.value;drawFilm()}});
 D.addEventListener('click',e=>{const t=e.target.closest('[data-nrf]');if(!t)return;const a=t.dataset.nrf,id=+t.dataset.id;
   if(a==='tn-open-hub'){e.preventDefault();openTonight()}
   else if(a==='tn-start')openTonight();
@@ -395,11 +369,6 @@ D.addEventListener('click',e=>{const t=e.target.closest('[data-nrf]');if(!t)retu
     toast(on?'We’ll remind you on release day':'Reminder removed',on?'ok':'');t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);
     if(on&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}
   else if(a==='notif'){if('Notification' in window)Notification.requestPermission().then(p=>{toast(p==='granted'?'Release alerts are on':'Alerts are blocked in your browser settings',p==='granted'?'ok':'err');if(p==='granted')t.remove()}).catch(()=>{})}
-  else if(a==='svc-t'){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'))}
-  else if(a==='svc-save'){const ids=$$('.nrf-svc-t.on').map(b=>+b.dataset.id),names=store.get('nr_svcn',{});(PROV||[]).forEach(o=>names[o.provider_id]=o.provider_name);store.set('nr_svcn',names);
-    if(!ids.length){svcSet([],0);toast('Filter off. Showing everything');location.hash='home';return}svcSet(ids,1);toast('Showing only your '+ids.length+' service'+(ids.length===1?'':'s'),'ok');location.hash='home'}
-  else if(a==='svc-off'){svcSet(svcList(),0);toast('Showing everything')}
-  else if(a==='svc-onq'){svcSet(svcList(),1);toast('Only showing your services','ok')}
   else if(a==='wrn'){if(!WR)return;WR.i=Math.max(0,Math.min(WR.s.length-1,WR.i+ +t.dataset.d));drawWrap()}
   else if(a==='wr-again'){if(WR){WR.i=0;drawWrap()}}
   else if(a==='wr-save')wrapSave()});

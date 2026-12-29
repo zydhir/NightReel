@@ -59,9 +59,7 @@ async function openTrailer(id){const c=C[id];if(!c)return;hideHP();if(curD!==id|
   const bn=$('#md .bn');if(!bn)return;bn.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+k+'?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn tfb" href="https://www.youtube.com/watch?v='+k+'" target="_blank" rel="noopener">Open on YouTube</a>';
   $('#md').scrollTo({top:0,behavior:'smooth'})}
 window.openTrailer=openTrailer;
-D.addEventListener('click',e=>{const t=e.target.closest('[data-a="trailer"],[data-a="wtw"]');if(!t)return;
-  if(t.dataset.a==='trailer')return openTrailer(+t.dataset.id);
-  if(MT!=='ov'){MT='ov';detail(curD,1)}const w=$('#availability');if(w)w.scrollIntoView({behavior:'smooth',block:'center'})});
+D.addEventListener('click',e=>{const t=e.target.closest('[data-a="trailer"]');if(t)openTrailer(+t.dataset.id)});
 function showHP(el){if(!D.contains(el)||D.querySelector('.ovl.o,#pl.o')||!S('hpv',1))return;const id=+el.dataset.id,c=C[id];if(!c)return;
   hpCard=el;hpId=id;const u=me(),r=el.getBoundingClientRect(),W=Math.max(300,Math.min(380,r.width*1.8)),Hh=W*.5625+132,inL=u&&u.list.includes(id),liked=u&&u.rt&&u.rt[id]===1;
   hp.innerHTML=`<div class="hpi" data-h="info" style="background-image:${art(id,1)}"><div class="hpvid"></div><b>${esc(c.t)}</b></div><div class="hpb"><div class="hpr"><button class="hpc pri" data-h="trailer" aria-label="Watch trailer" title="Watch trailer">${I('play')}</button><button class="hpc" data-h="list" aria-label="${inL?'Remove from My List':'Add to My List'}" title="My List">${I(inL?'check':'plus')}</button><button class="hpc${liked?' on':''}" data-h="like" aria-label="I like this" title="I like this">${I('thumbUp')}</button><button class="hpc" data-h="share" aria-label="Copy link" title="Copy link">${I('share')}</button><span class="sp"></span><button class="hpc" data-h="info" aria-label="More info" title="More info">${I('chevD')}</button></div><div class="hpm"><b>${Math.round(c.r*10)}% match</b>${c.ct?`<span class="cert2">${esc(c.ct)}</span>`:''}<span>${c.y||''}</span>${c.det?`<span>${c.mt==='movie'?fmtM(c.m):c.ep+(c.ep===1?' episode':' episodes')}</span>`:''}<span class="hd2">HD</span></div><div class="hpg">${c.g.slice(0,3).map(esc).join('<i>•</i>')}</div></div>`;
@@ -135,7 +133,7 @@ function loadFont(f){const url=FONT_URL[f];if(!url||D.querySelector('link[data-f
 function applyAppear(){const u=me();if(!u)return;const st=u.st,set=(k,v,def)=>{if(v===undefined||v===def)delete H.dataset[k];else H.dataset[k]=v};
   set('theme',st.theme,'midnight');set('font',st.font,'night');set('tsz',st.tsz,'m');set('rad',st.rad,'round');set('ctt',st.ctt,'hover');set('hero',st.hero,'tall');set('dens',st.dens,'comfy');
   set('rtb',st.rtb===0?'0':undefined);if(st.font)loadFont(st.font);
-  bell.hidden=false;const av=tbar.querySelector('.tbav');if(av)av.innerHTML=u.pic?`<img src="${u.pic}" alt="">`:esc(u.av);updBell()}
+  bell.hidden=false;const av=tbar.querySelector('.tbav');if(av)av.innerHTML=picTag(u);updBell()}
 D.addEventListener('click',e=>{const t=e.target.closest('[data-ap],[data-apt]');if(!t)return;const u=me();if(!u)return;const st=u.st;
   if(t.dataset.apt){const k=t.dataset.apt,orig=t.dataset.orig,on=orig?ON(st,k):!!S(k,+t.dataset.def);st[k]=on?0:1;save();
     if(k==='ds')Object.keys(AC).forEach(x=>delete AC[x]);acct();t.classList.toggle('on',!on);t.setAttribute('aria-pressed',!on);if(k==='ds'||k==='rtb'||k==='t10')tagCards();return}

@@ -6,9 +6,7 @@ const sg=k=>{try{return ss.getItem(k)}catch(e){return null}},sp=(k,v)=>{try{v==n
 const P={code:'',changed:false}; // the recovery code lives only in memory, and only until it has been saved
 
 // ---- Shared bits ----
-const left=()=>{const arts=(typeof L!=='undefined'&&L.trend||[]).filter(c=>c.b).slice(0,5);
-  return `<div class="apl">${arts.map((c,i)=>`<div class="apbg" style="background-image:${art(c.i,1)};animation-delay:${(-i*9).toFixed(1)}s"></div>`).join('')}<div class="apc2"><a class="logo" href="#home">night<i>reel</i></a><p>Locked out? It happens. Get back to your list, ratings and watch progress in a minute.</p><div class="apb"><span>${I('lock')} Private recovery code</span><span>${I('check')} Works once, then you get a new one</span></div></div></div>`};
-const wrap=(inner,back='#auth',backTxt='Back to sign in')=>`<div class="ap nrp">${left()}<div class="apr"><a class="apback" href="${back}">${I('chevL')} ${backTxt}</a><div class="apcard">${inner}</div></div></div>`;
+const wrap=(inner,back='#auth',backTxt='Back to sign in')=>ticket(inner,back,backTxt,'nrp');
 const badge=(ic,cls='')=>`<div class="nrp-ic ${cls}">${ic}</div>`;
 const mail='<svg class="nri" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
 const key='<svg class="nri" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.5 2.5M14 9l2 2"/></svg>';
@@ -37,7 +35,7 @@ function codePage(){
   if(!P.code)return wrap(`${badge(key)}<h1>Your recovery code</h1><p class="sub">For your safety a code is only shown once. Change your password to get a new one.</p><a class="btn p nrp-w" href="#${signedIn()?'reset':'auth'}">${signedIn()?'Change password':'Sign in'}</a>`,'#home','Back to browsing');
   return wrap(`${badge(key,P.changed?'ok':'')}<h1>${P.changed?'Password changed':'Save your recovery code'}</h1>
     <p class="sub">${P.changed?'Your other devices were signed out. Your old recovery code no longer works, so save this new one.':'If you ever forget your password, this code is the only way back in. We can’t email you a reset link.'}</p>
-    <input id="nrp-code" readonly aria-label="Recovery code" value="${esc(P.code)}" style="width:100%;text-align:center;font:600 17px/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:18px 8px;margin:4px 0 12px">
+    <input id="nrp-code" readonly aria-label="Recovery code" value="${esc(P.code)}" style="width:100%;text-align:center;font:600 17px/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:0 8px;margin:4px 0 12px">
     <div class="rowb" style="margin:0 0 12px"><button class="btn" data-nrp="copy">${I('copy')} Copy</button><button class="btn" data-nrp="save">${I('download')} Save as file</button></div>
     <button class="btn p nrp-w" data-nrp="saved">I saved it</button><p class="afoot">Keep it private. Anyone with this code and your email can get into your account.</p>`,'#home','Back to browsing');
 }
@@ -73,6 +71,7 @@ const _r=render;render=function(){const r=location.hash.slice(1);
   if(r!=='recovery')P.code='';
   if(!MINE.includes(r)&&TITLED){D.title=T0;TITLED=false}
   if(typeof q!=='undefined'&&q)return _r.apply(this,arguments);
+  if((r==='auth'&&!signedIn()&&$('#tk-box'))||(r==='forgot'&&$('#nrp-f'))||(r==='reset'&&signedIn()&&$('#nrp-r')))return ticketFilms(); // don't wipe a half-typed form
   if(MINE.includes(r))return paint(r);
   return _r.apply(this,arguments)};
 
@@ -100,7 +99,7 @@ D.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='nrp-f'&&f.id!=
   catch(x){er.textContent='Could not reach the sign-in service.'}finally{btn.disabled=false;btn.textContent=label}});
 D.addEventListener('input',e=>{const t=e.target;if(!t.closest('.nrp-pw'))return;const f=t.form;
   if(t.name==='p'){const [s,l]=strength(t.value),m=$('.nrp-meter');if(m){m.dataset.s=s;$('#nrp-ml').textContent=l}}
-  const a=f.elements.p.value,b=f.elements.p2.value;f.elements.p2.classList.toggle('nrp-bad',!!b&&a!==b)});
+  const p2=f.elements.p2;if(p2)p2.classList.toggle('nrp-bad',!!p2.value&&f.elements.p.value!==p2.value)});
 D.addEventListener('click',e=>{const t=e.target.closest('[data-nrp]');if(!t)return;const v=t.dataset.nrp;
   if(v==='copy'){const i=$('#nrp-code');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>toast('Code copied','ok'),()=>toast('Press Ctrl+C to copy it'))}
   else if(v==='save'){const u=URL.createObjectURL(new Blob(['Nightreel recovery code\r\n'+P.code+'\r\n\r\nKeep this private. You need it with your email if you forget your password.\r\n'],{type:'text/plain'})),a=D.createElement('a');a.href=u;a.download='nightreel-recovery-code.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}

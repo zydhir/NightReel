@@ -14,7 +14,6 @@ document.addEventListener('click',e=>{
   else if(a==='play')play(id,t.dataset.ep?+t.dataset.ep:null);
   else if(a==='list'){if(!needAuth(()=>detail(id)))return;const u=me(),k=u.list.indexOf(id);k<0?u.list.push(id):u.list.splice(k,1);if(k<0){u.ws=u.ws||{};u.ws[id]='want'}else if(u.ws)delete u.ws[id];save();toast(k<0?'Added to My List':'Removed from My List',k<0?'ok':'');
     if(t.dataset.h)document.querySelectorAll('[data-h][data-id="'+id+'"]').forEach(b=>b.innerHTML=k<0?I('check')+' In List':I('plus')+' My List');else{detail(id,1);rr()}}
-  else if(a==='retry-providers'){delete PROVIDER_CACHE[C[id].mt+C[id].tid];const box=$('#availability');if(box)box.innerHTML=providerMarkup(id);loadProviders(id)}
   else if(a==='list-filter'){if(['all',...WATCH_STATES.map(x=>x[0])].includes(t.dataset.v)){LISTFILTER=t.dataset.v;render()}}
   else if(a==='list-search-clear'){LISTQ='';render();$('#list-search')?.focus()}
   else if(a==='list-surprise'){const {items}=listItems(me());if(items.length)detail(items[Math.random()*items.length|0].i);else toast('No titles match your current filters','err')}
@@ -33,21 +32,20 @@ document.addEventListener('click',e=>{
   else if(a==='oi')oauth(t.dataset.v);
   else if(a==='auth'){$('#menu').classList.remove('o');goAuth(t.dataset.m==='up'?'up':'in')}
   else if(a==='out'){$('#menu').classList.remove('o');if(AUTH&&SB){clearTimeout(SYNCT);syncNow().then(ok=>{if(!ok&&!confirm('Cloud sync failed. Sign out anyway? Your data will remain on this browser.'))return;SB.auth.signOut().then(({error})=>{if(error)toast(AMAP(error),'err')}).catch(()=>toast('Could not sign out','err'))})}else{AUTH=null;loadA();acct();render();toast('Signed out')}}
-  else if(a==='av'){me().av=t.dataset.v;me().pic='';save();acct();t.closest('#au')?onboard():render()}
   else if(a==='acc'){me().ac=+t.dataset.n;save();acct();render()}
   else if(a==='gn'){const g=me().gn,k=g.indexOf(t.dataset.g);k<0?g.push(t.dataset.g):g.splice(k,1);save();t.closest('#au')?onboard():render()}
   else if(a==='tg'){const st=me().st,k=t.dataset.k;st[k]=ON(st,k)?0:1;if(k==='ds')Object.keys(AC).forEach(key=>delete AC[key]);save();acct();render()}
   else if(a==='sv'){const n=$('#nm').value.trim();if(n){me().name=n;save();acct();render();toast('Saved','ok')}}
   else if(a==='clc')CF('Clear your continue-watching progress?',()=>{me().prog={};save();render();toast('Continue watching cleared')});
   else if(a==='cll')CF('Clear every title from My List?',()=>{me().list=[];me().ws={};save();render();toast('My List cleared')});
-  else if(a==='del')CF('Reset all watch data, lists, notes and settings for this account on this device?',()=>{A={name:A.name,email:A.email,at:A.at,pf:[{name:'Me',list:[],prog:{},av:'🦊',pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}}],cur:0};save();acct();render();toast('Everything reset','ok')});
+  else if(a==='del')CF('Reset all watch data, lists, notes and settings for this account on this device?',()=>{A={name:A.name,email:A.email,at:A.at,pf:[{name:'Me',list:[],prog:{},pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}}],cur:0};save();acct();render();toast('Everything reset','ok')});
   else if(a==='done'){$('#au').classList.remove('o');toast('You’re all set');render();if(pending){const p=pending;pending=null;p()}}
   else if(a==='mood'){q='';$('#q').value='';keepGS=1;GS=[t.dataset.g];SO='pop';if(location.hash==='#movies'){keepGS=0;render()}else location.hash='movies'}
   else if(a==='swp'){A.cur=+t.dataset.n;save();$('#menu').classList.remove('o');acct();render();toast('Switched to '+me().name,'ok')}
-  else if(a==='addp'){const n=(prompt('Profile name')||'').trim().slice(0,24);$('#menu').classList.remove('o');if(n){A.pf.push({name:n,list:[],prog:{},av:AV[A.pf.length%AV.length],pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}});A.cur=A.pf.length-1;save();acct();render();onboard()}}
+  else if(a==='addp'){const n=(prompt('Profile name')||'').trim().slice(0,24);$('#menu').classList.remove('o');if(n){A.pf.push({name:n,list:[],prog:{},pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}});A.cur=A.pf.length-1;save();acct();render();onboard()}}
   else if(a==='delp')CF('Delete this profile with its list and history?',()=>{A.pf.splice(A.cur,1);A.cur=0;save();acct();render();toast('Profile deleted')});
-  else if(a==='avup'){AVT=t.dataset.t||'me';$('#avf').click()}
-  else if(a==='rmpic'){me().pic='';save();acct();render();toast('Photo removed')}
+  else if(a==='avup'){$('#avf').click()}
+  else if(a==='rmpic'){me().pic='';setPic('');save();acct();render();toast('Photo removed')}
   else if(a==='seg'){const st=me().st;st.sub=t.dataset.v?1:0;save();render()}
   else if(a==='clc1'){const uu=me();if(uu){delete uu.prog[id];save();detail(id,1);toast('Progress reset — starting fresh')}}
   else if(a==='exp'){const b=new Blob([JSON.stringify({v:2,...packState(A)},null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='nightreel-data.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000);toast('Data exported','ok')}
@@ -103,14 +101,15 @@ async function loadAll(){const ld=(p,x,mt)=>T(p,x).then(r=>(r.results||[]).map(i
   // the banner takes turns: a trending title, then a new release
   const hot=L.trend.filter(c=>c.b),fresh=L.new.filter(c=>c.b&&!hot.slice(0,5).includes(c));
   FEAT=[hot[0],fresh[0],hot[1],fresh[1],hot[2]].filter(Boolean);if(FEAT.length<5)FEAT=[...new Set([...FEAT,...hot,...fresh])].slice(0,5);LD=1;saveCat();if(!L.trend.length)toast('Failed to load from TMDB. Check your internet.','err')}
+// The account keeps the same photo, so it follows you to other devices.
+function setPic(d){A.av=d;if(AUTH&&SB){AUTH.user_metadata={...AUTH.user_metadata,avatar:d};SB.auth.updateUser({data:{avatar:d}}).then(r=>{if(r&&r.error)toast('Photo saved on this device only','err')}).catch(()=>{})}}
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='provider-region'){if(!REGIONS.some(x=>x[0]===t.value))return;me().st.region=t.value;save();$('#availability').innerHTML=providerMarkup(curD)}
-  else if(t.id==='so'){SO=t.value;render()}
+  if(t.id==='so'){SO=t.value;render()}
   else if(t.id==='ssn'){curS=+t.value;loadSeason(curD)}
   else if(t.id==='ls'){LS=t.value;render()}
   else if(t.dataset&&t.dataset.set){const st=me().st;if(t.dataset.set==='psz')st.psz=+t.value;else st.home=t.value;save();acct();toast('Saved','ok')}
-  else if(t.id==='avf'&&t.files[0]){const file=t.files[0];t.value='';upPic(file,d=>{if(AVT==='acct'){if(AUTH&&SB)SB.auth.updateUser({data:{avatar:d}}).catch(()=>{});A.av=d}else{const m=me();if(m)m.pic=d}save();acct();if(location.hash.slice(1)==='profile')render();toast('Photo saved','ok')})}
-  else if(t.id==='imf'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{let j=JSON.parse(fr.result);if(!Array.isArray(j.pf)||!j.pf.length)throw 0;const apply=()=>{const portable=!!j.catalogRefs;j=unpackState(j);j.pf.forEach(p=>{p.list=p.list||[];p.prog=p.prog||{};p.gn=p.gn||[];p.rt=p.rt||{};p.st=Object.assign({auto:1,anim:1},p.st);p.pic=p.pic||'';p.av=p.av||'🦊';p.ac=p.ac||0;p.name=p.name||'Me';p.at=p.at||Date.now()});A.pf=j.pf;A.cur=Math.max(0,Math.min(Math.floor(Number(j.cur)||0),j.pf.length-1));save();acct();render();toast(portable?'Data imported':'Legacy import: titles require the original browser catalog',portable?'ok':'err')};CF('Replace your current profiles and lists with this import?',apply)}catch(x){toast('That file is not valid Nightreel data','err')}};fr.readAsText(t.files[0]);t.value=''}});
+  else if(t.id==='avf'&&t.files[0]){const file=t.files[0];t.value='';upPic(file,d=>{const m=me();if(m)m.pic=d;setPic(d);save();acct();if($('#au').classList.contains('o'))onboard();else if(location.hash.slice(1)==='profile')render();toast('Photo saved','ok')})}
+  else if(t.id==='imf'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{let j=JSON.parse(fr.result);if(!Array.isArray(j.pf)||!j.pf.length)throw 0;const apply=()=>{const portable=!!j.catalogRefs;j=unpackState(j);j.pf.forEach(p=>{p.list=p.list||[];p.prog=p.prog||{};p.gn=p.gn||[];p.rt=p.rt||{};p.st=Object.assign({auto:1,anim:1},p.st);p.pic=p.pic||'';p.ac=p.ac||0;p.name=p.name||'Me';p.at=p.at||Date.now()});A.pf=j.pf;A.cur=Math.max(0,Math.min(Math.floor(Number(j.cur)||0),j.pf.length-1));save();acct();render();toast(portable?'Data imported':'Legacy import: titles require the original browser catalog',portable?'ok':'err')};CF('Replace your current profiles and lists with this import?',apply)}catch(x){toast('That file is not valid Nightreel data','err')}};fr.readAsText(t.files[0]);t.value=''}});
 $('#hb').onclick=()=>{$('#drw').classList.add('o');$('#hb').setAttribute('aria-expanded','true')};
 $('#drw').onclick=e=>{if(e.target.id==='drw'||e.target.closest('a')){$('#drw').classList.remove('o');$('#hb').setAttribute('aria-expanded','false')}};
 ['#md','#au','#pl'].forEach(sel=>{const el=$(sel);el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');let was=false,last;
