@@ -312,8 +312,8 @@ function drawWrap(){const el=$('#nrf-wr');if(!el||!WR)return;const s=WR.s[WR.i];
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src});
 async function wrapImage(s,Y){const W=1080,H=1920,cv=D.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,`hsl(${s.h},72%,34%)`);g.addColorStop(.55,`hsl(${(s.h+40)%360},60%,14%)`);g.addColorStop(1,'#07070B');x.fillStyle=g;x.fillRect(0,0,W,H);
-  try{await Promise.all([D.fonts.load('800 100px "Bricolage Grotesque"'),D.fonts.load('600 40px Inter')])}catch(e){}
-  const HF='"Bricolage Grotesque",-apple-system,sans-serif',BF='Inter,-apple-system,sans-serif';
+  try{await Promise.all([D.fonts.load('800 100px Gabarito'),D.fonts.load('600 40px Figtree')])}catch(e){}
+  const HF='Gabarito,-apple-system,sans-serif',BF='Figtree,-apple-system,sans-serif';
   x.textAlign='center';x.fillStyle='rgba(255,255,255,.85)';x.font=`800 50px ${HF}`;x.fillText('nightreel wrapped '+Y,W/2,170);
   let y=420;const src=s.img||(s.col&&s.col[0]&&IMG('w500',s.col[0].p));
   if(src){try{const im=await loadImg(src),rw=s.round?560:600,rh=s.round?560:900,rx=(W-rw)/2;x.save();x.beginPath();if(s.round)x.arc(W/2,y+rh/2,rw/2,0,Math.PI*2);else x.roundRect?x.roundRect(rx,y-60,rw,rh,40):x.rect(rx,y-60,rw,rh);x.clip();
@@ -328,25 +328,25 @@ async function wrapSave(){if(!WR)return;const s=WR.s[WR.i];toast('Preparing imag
   const u=URL.createObjectURL(b),a=D.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Image saved','ok')}
 
 // ---------- Discover hub ----------
-const HUB=[['pick','users','Group Pick','Swipe with friends until you all match on one movie',280],['swipe','zap','Swipe mode','Poster by poster. Right to save, left to skip',330],['daily','eye','Daily movie','Guess the blurry poster. New one every day',20],['tonight','moon','Tonight picker','Three taps, three picks, trailers ready',250],['franchises','list','Watch order','Marvel, Star Wars and more in the right order',200],['calendar','calendar','Release calendar','Month view with release-day alerts',160],['services','tv','My services','Only show what you can actually watch',120],['wrapped','sparkles','Wrapped','Your year in movies, ready for your story',300]];
+const HUB=[['trailers','play','Trailers','Full-screen trailers, one after another',25],['mixer','sliders','Vibe mixer','Drag to a mood and get films that match',310],['night','moon','Movie night','Tell us when to stop and we fill the evening',265],['time','rewind','Time machine','The biggest films of any year since 1930',75],['versus','trophy','Higher or Lower','Which film made more money? Keep the streak',150],['pick','users','Group Pick','Swipe with friends until you all match on one movie',280],['swipe','zap','Swipe mode','Poster by poster. Right to save, left to skip',330],['daily','eye','Daily movie','Guess the blurry poster. New one every day',20],['tonight','moon','Tonight picker','Three taps, three picks, trailers ready',250],['franchises','list','Watch order','Marvel, Star Wars and more in the right order',200],['calendar','calendar','Release calendar','Month view with release-day alerts',160],['services','tv','My services','Only show what you can actually watch',120],['wrapped','sparkles','Wrapped','Your year in movies, ready for your story',300]];
 const hubTile=([r,ic,t,s,h],extra)=>`<a class="nrf-hub-t" href="#${r}"${r==='tonight'?' data-nrf="tn-open-hub"':''} style="--h:${h}"><span class="nrf-hub-i">${I(ic)}</span><b>${t}</b><small>${extra||s}</small></a>`;
 const dailyLine=()=>{const s=dgState();return s.done?(s.win?'Solved today':'Try again tomorrow')+' · '+dgStreak()+' day streak':dgStreak()?dgStreak()+' day streak. Keep it alive':'Today’s puzzle is ready'};
 function hubPage(){show(`<div class="pg nrf-pg" id="nrf-root"><div class="page-heading"><div><h1>Discover</h1><p>Games, guided picks and smarter ways to find tonight’s watch.</p></div></div><div class="nrf-hub">${HUB.map(t=>hubTile(t,t[0]==='daily'?dailyLine():'')).join('')}</div></div>`)}
-const strip=()=>`<section class="row nrf-strip"><h2>Play and pick</h2><div class="nrf-hub mini">${HUB.filter(t=>['daily','pick','swipe','tonight'].includes(t[0])).map(t=>hubTile(t,t[0]==='daily'?dailyLine():'')).join('')}</div></section>`;
+const strip=()=>window.NR_SHELF?NR_SHELF():`<section class="row nrf-strip"><h2>Play and pick</h2><div class="nrf-hub mini">${HUB.filter(t=>['daily','pick','swipe','tonight'].includes(t[0])).map(t=>hubTile(t,t[0]==='daily'?dailyLine():'')).join('')}</div></section>`;
 
 // ---------- routing ----------
 const MINE=['discover','pick','swipe','daily','franchises','calendar','services','wrapped'];KN.push(...MINE,'tonight');
-const isMine=r=>MINE.includes(r)||/^pick-[A-Z0-9]{4,8}$/.test(r)||/^f-[a-z]+$/.test(r);
+const isMine=r=>MINE.includes(r)||!!(window.NR_ROUTES&&NR_ROUTES[r])||/^pick-[A-Z0-9]{4,8}$/.test(r)||/^f-[a-z]+$/.test(r);
 const navBase=r=>/^(pick-|f-)/.test(r)?(r[0]==='f'?'franchises':'pick'):r;
 let LASTR='';
 function show(html,full){SEEN.clear();GR=null;io.disconnect();const ht=$('#nr-home-top');if(ht)ht.innerHTML='';const r=location.hash.slice(1),a=$('#app');
   D.body.classList.toggle('nrf-full',!!full);a.innerHTML=html;a.classList.remove('pgin');if(!full){void a.offsetWidth;a.classList.add('pgin')}
-  $$('#nl a,.dp a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(navBase(r)==='discover'||MINE.includes(navBase(r))?'discover':r)));
-  $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tb===r||(b.dataset.tb==='discover'&&!['swipe'].includes(r))))}
-function route(r){if(r==='discover')return hubPage();if(r==='pick')return pickHub();if(r.startsWith('pick-'))return roomPage(r.slice(5));if(r==='swipe')return swipePage();
+  $$('#nl a,.dp a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(r!=='trailers'&&isMine(r)?'discover':r)));
+  $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tb===(r==='trailers'?r:'discover')))}
+function route(r){if(window.NR_ROUTES&&NR_ROUTES[r])return NR_ROUTES[r]();if(r==='discover')return hubPage();if(r==='pick')return pickHub();if(r.startsWith('pick-'))return roomPage(r.slice(5));if(r==='swipe')return swipePage();
   if(r==='daily')return dailyPage();if(r==='franchises')return frHub();if(r.startsWith('f-'))return frPage(r.slice(2));if(r==='calendar')return calPage();if(r==='services')return servicesPage();if(r==='wrapped')return wrappedPage()}
 function post(r){const a=$('#app');if(!a||q)return;
-  if(r==='home'&&LD&&!a.querySelector('.nrf-strip')){const first=a.firstElementChild;if(first){first.insertAdjacentHTML('afterbegin',svcBar()+strip())}
+  if(r==='home'&&LD&&!a.querySelector('.nrf-strip')){const first=a.firstElementChild;const top=first&&first.querySelector('.rk');if(top)top.closest('.row').insertAdjacentHTML('afterend',strip()+svcBar());else if(first)first.insertAdjacentHTML('afterbegin',strip()+svcBar())
     const mh=[...a.querySelectorAll('.row h2')].find(h=>h.textContent==='Browse by mood');if(mh&&!mh.querySelector('button'))mh.insertAdjacentHTML('beforeend',`<button class="nrf-gp" data-nrf="tn-start">${I('target')} Help me pick</button>`)}
   else if((r==='movies'||r==='series'||r==='anime')&&svcOn()){const h=a.querySelector('.pg>h1');if(h&&!a.querySelector('.nrf-svcbar'))h.insertAdjacentHTML('afterend',svcBar())}
   else if(r==='soon'){const h=a.querySelector('.page-heading');if(h&&!h.querySelector('[href="#calendar"]'))h.insertAdjacentHTML('beforeend',`<a class="btn" href="#calendar">${I('calendar')} Month view</a>`)}
@@ -405,6 +405,7 @@ D.addEventListener('click',e=>{const t=e.target.closest('[data-nrf]');if(!t)retu
   else if(a==='wr-save')wrapSave()});
 addEventListener('keydown',e=>{if(!WR||!$('#nrf-wr')||typing()||D.querySelector('.ovl.o'))return;if(e.key==='ArrowRight'){WR.i=Math.min(WR.s.length-1,WR.i+1);drawWrap()}else if(e.key==='ArrowLeft'){WR.i=Math.max(0,WR.i-1);drawWrap()}});
 
+window.NR={show,ytKey,trailerSheet,uniq,shuffle,T0,today,dailyLine,openTonight};
 // ---------- nav entry points ----------
 const nl=$('#nl');if(nl&&!nl.querySelector('[href="#discover"]')){const s=nl.querySelector('[href="#soon"]');s&&s.insertAdjacentHTML('afterend','<a href="#discover">Discover</a>')}
 const dp=D.querySelector('.dp');if(dp&&!dp.querySelector('[href="#discover"]')){const s=dp.querySelector('[href="#soon"]');s&&s.insertAdjacentHTML('afterend','<a href="#discover">Discover</a><a href="#pick">Group Pick</a><a href="#swipe">Swipe mode</a><a href="#daily">Daily movie</a><a href="#calendar">Release calendar</a>')}

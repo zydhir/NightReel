@@ -17,7 +17,7 @@ async function loadPerson(id){
 function chkRem(){const u=me();if(!u||!u.rm)return;const t=new Date().toISOString().slice(0,10);const out=[];for(const i of Object.keys(u.rm)){const c=C[i];if(c&&c.rd&&c.rd<=t){out.push(c.t);delete u.rm[i]}}if(out.length){toast(out.length===1?out[0]+' is out now':out[0]+' and '+(out.length-1)+' more are out now','ok');save()}}
 const help=()=>{$('#au').innerHTML='<div class="au"><button class="x" data-a="cl" aria-label="Close">'+I('x')+'</button><h2>Shortcuts</h2><p><b>/</b> Focus search<br><b>?</b> This help<br><b>Esc</b> Close anything (player included)<br><b>Ctrl/Cmd K</b> Command palette<br><b>Space</b> Play or pause · <b>← →</b> Seek</p></div>';$('#au').classList.add('o')};
 const skel=n=>'<div class="card skc"></div>'.repeat(n);
-const skHero=()=>'<div class="hero hsk"><div class="nr-loading" role="status" aria-live="polite"><div><div class="nr-reel" aria-hidden="true">'+I('sparkles')+'</div><b>NIGHTREEL</b><p>Finding your next scene…</p></div></div></div>';
+const skHero=()=>'<div class="hero hsk"><div class="nr-loading" role="status" aria-live="polite"><div><div class="rls" aria-hidden="true"><b class="rl" style="display:inline-block"></b><b class="rl" style="display:inline-block"></b></div><b>NIGHTREEL</b><p>Finding your next scene…</p></div></div></div>';
 const skRows=()=>'<div style="margin-top:10px">'+[0,1,2].map(()=>`<section class="row"><div class="skt"></div><div class="sc">${skel(9)}</div></section>`).join('')+'</div>';
 const skHome=()=>skHero()+skRows();
 const DC=[['2020s',2020],['2010s',2010],['2000s',2000],['90s',1990],['80s',1980],['Older',1970]];
@@ -44,6 +44,8 @@ async function loadMore(){const R=GR;if(!R||R.busy||R.pg>=R.tot)return;R.busy=1;
     g.insertAdjacentHTML('beforeend',it.map(c=>card(c)).join(''));saveCat()}
   catch(e){if(GR===R){R.tot=0;toast('Failed to load titles','err');const g=$('#gr');if(g&&!g.querySelector('a,.card:not(.skc)'))g.innerHTML='<p class="empty">Could not load titles.</p>'}}
   R.busy=0;const m=$('#more');if(m&&GR===R&&R.tot){io.unobserve(m);io.observe(m)}}
+// a row needs enough posters to reach across the page, and real likes behind it
+const full=l=>l.length>7?l:[],pick0=u=>u&&(u.gn.length||Object.keys(u.rt||{}).length||Object.keys(u.r10||{}).length)?pick(u):[];
 function pick(u){const w={};u.gn.forEach(g=>w[g]=(w[g]||0)+1);Object.entries(u.rt||{}).forEach(([i,v])=>{const c=C[i];c&&c.g.forEach(g=>w[g]=(w[g]||0)+2*v)});
   Object.entries(u.r10||{}).forEach(([i,v])=>{const c=C[i];c&&c.g.forEach(g=>w[g]=(w[g]||0)+Math.max(1,Math.round(v/3)))});
   return C.filter(c=>!(u.rt&&u.rt[c.i])).map(c=>({c,s:c.g.reduce((a,g)=>a+(w[g]||0),0)+c.r/10})).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s).slice(0,14).map(x=>x.c)}
@@ -58,6 +60,7 @@ function render(){
   else if(r==='history')h=histPage();
   else if(r==='soon')h='<div class="pg"><div class="page-heading"><div><h1>Coming soon</h1><p>Upcoming theatrical releases. Dates and availability vary by region.</p></div><button class="btn" data-a="retry-soon">Refresh</button></div><div class="gr" id="sg">'+skel(12)+'</div></div>';
   else if(r.startsWith('p-'))h='<div class="pg" id="pp"><div class="sk" style="margin:0 4vw;height:120px"></div></div>';
+  else if(r.startsWith('watch-'))h='<div class="pg"><p class="empty">Opening the player… <a href="#home">Back to Home</a></p></div>';
   else if(r.startsWith('title-')||r.startsWith('t-'))h='<div class="pg"><p class="empty">Opening title… <a href="#home">Back to Home</a></p></div>';
   else if(r==='series')h=page('S','Series');
   else if(r==='anime')h=page('A','Anime');
@@ -65,7 +68,7 @@ function render(){
   else{
     const cw=conts(),last=cw[0],rec=last?C.filter(c=>c.i!==last.i&&c.g.some(g=>last.g.includes(g))).slice(0,10):[];
     topH=FEAT.length?hero():'<div style="height:90px"></div>';
-    h=`<div style="margin-top:10px">`+row('Continue watching',cw,{f:c=>{const p=u.prog[c.i];return{p:Math.min(100,p.t/(c.m*60)*100),s:c.mt==='movie'?'':se(c,p.ep)}}})+row('Recently viewed',(u&&u.view?u.view:[]).map(i=>C[i]).filter(Boolean).slice(0,12))+row('Picked for you',u?pick(u):[])+row('Trending this week',dd((L.trend||[]).slice(0,10)),{rank:1})+moods()+(last?row('Because you watched '+esc(last.t),rec):'')+row('In theaters now',dd(L.new))+row('Popular movies',dd(L.pm))+row('Top rated',dd(L.tm))+row('Popular series',dd(L.ps))+row('Anime',dd(L.an))+`</div>`;
+    h=`<div style="margin-top:10px">`+row('Continue watching',cw,{f:c=>{const p=u.prog[c.i];return{p:Math.min(100,p.t/(c.m*60)*100),s:c.mt==='movie'?'':se(c,p.ep)}}})+row('Top 10 this week',dd((L.trend||[]).slice(0,10)),{rank:1})+row('Picked for you',full(dd(pick0(u))))+moods()+(last?row('Because you watched '+esc(last.t),rec):'')+row('In theaters now',dd(L.new).slice(0,16),{w:1,f:c=>({s:c.g.slice(0,2).join(', ')})})+row('Popular movies',dd(L.pm).slice(0,20))+row('Top rated',dd(L.tm).slice(0,20))+row('Series everyone’s on',dd(L.ps),{w:1,f:c=>({s:c.g.slice(0,2).join(', ')})})+row('Anime',dd(L.an))+row('Recently viewed',(u&&u.view?u.view:[]).map(i=>C[i]).filter(Boolean).slice(0,12).filter((c,n,a)=>a.length>5))+`</div>`;
   }
   if(!LD&&r==='home'&&!q){topH=skHero();h=skRows()}else if(LD&&r==='home'&&!q&&!FEAT.length&&!C.length){topH='';h='<div class="pg"><h1>Could not load titles</h1><p class="empty">Check your internet connection or TMDB API key, then <button class="btn" data-a="retry-home">try again</button>.</p></div>'}
   if(ht)ht.innerHTML=topH;else if(topH)h=topH+h;
@@ -85,6 +88,9 @@ async function openShared(route){
 }
 // ---- hero rotation ----
 let sn=0;
-function slide(n){const s=document.querySelectorAll('.sl');if(!s.length)return;sn=n%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===sn));document.querySelectorAll('.dots button').forEach((e,i)=>e.classList.toggle('on',i===sn))}
-let hp=0;document.addEventListener('mouseover',e=>{hp=!!e.target.closest('#hero')});
-setInterval(()=>{if(!hp&&me()&&ON(me().st,'hm')&&ON(me().st,'anim')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('.ovl.o,#pl.o')&&!document.hidden)slide(sn+1)},6000);
+function slide(n){const s=document.querySelectorAll('.sl');if(!s.length)return;sn=n%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===sn));document.querySelectorAll('.dots button').forEach((e,i)=>e.classList.toggle('on',i===sn));heroWait()}
+// The banner moves on after 10 seconds. Picking a title by hand, or coming back to the page, starts the 10 seconds again.
+const HERO_MS=10000;let heroT=0;
+function heroWait(){clearTimeout(heroT);heroT=setTimeout(heroNext,HERO_MS);const bar=document.querySelector('.dots .on i');if(bar&&bar.getAnimations)bar.getAnimations().forEach(a=>{a.cancel();a.play()})}
+function heroNext(){const ok=$('#hero')&&me()&&ON(me().st,'hm')&&ON(me().st,'anim')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('.ovl.o,#pl.o,#hero :focus-visible')&&!document.hidden;ok?slide(sn+1):heroWait()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)heroWait()});

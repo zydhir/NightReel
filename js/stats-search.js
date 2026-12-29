@@ -70,12 +70,8 @@ function extras(id){const c=C[id],md=$('#md .md');if(!c||!md)return;const aside=
   const links=[['TMDB','https://www.themoviedb.org/'+c.mt+'/'+c.tid],['IMDb','https://www.imdb.com/find/?q='+ty],c.mt==='movie'?['Letterboxd','https://letterboxd.com/search/'+t+'/']:null,['JustWatch','https://www.justwatch.com/us/search?q='+t],['Trailers','https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' '+(c.y||'')+' trailer')]].filter(Boolean);
   aside.insertAdjacentHTML('beforeend','<div class="v3links"><p class="setlb">Look it up</p>'+links.map(([l,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${l} ${I('external')}</a>`).join('')+'</div>')}
 const _d=detail;detail=function(id){_d.apply(this,arguments);try{extras(id)}catch(e){}};
-// ---- themes ----
-const THEMES=[['midnight','Midnight'],['oled','True black (OLED)'],['ink','Ink blue'],['ember','Ember']];
-function applyTheme(){const u=me(),t=u&&u.st&&u.st.theme;if(t&&t!=='midnight'&&THEMES.some(x=>x[0]===t))D.documentElement.dataset.theme=t;else delete D.documentElement.dataset.theme}
-function themeUI(){const u=me();if(!u||$('#v3theme'))return;const h=[...D.querySelectorAll('.pn h3')].find(x=>x.textContent==='Appearance');if(!h)return;const cur=u.st.theme||'midnight';
-  h.insertAdjacentHTML('afterend','<p class="setlb">Theme</p><select id="v3theme" aria-label="Theme">'+THEMES.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('')+'</select>')}
-const _a=acct;acct=function(){_a.apply(this,arguments);applyTheme();const m=$('#menu'),pl=m&&m.querySelector('a[href="#profile"]');if(pl&&!m.querySelector('a[href="#stats"]'))pl.insertAdjacentHTML('beforebegin','<a href="#stats">Your stats</a>')};
+// ---- account menu link ----
+const _a=acct;acct=function(){_a.apply(this,arguments);const m=$('#menu'),pl=m&&m.querySelector('a[href="#profile"]');if(pl&&!m.querySelector('a[href="#stats"]'))pl.insertAdjacentHTML('beforebegin','<a href="#stats">Your stats</a>')};
 // ---- routing ----
 function after(){const r=location.hash.slice(1)||'home';
   if(q){searchChips();tag($('#gr'))}else{delete D.body.dataset.sf;if(r==='home')newEps()}}
@@ -85,10 +81,10 @@ const _r=render;render=function(){const r=location.hash.slice(1);
 // ---- events ----
 D.addEventListener('click',e=>{const b=e.target.closest('[data-v3sf]');if(!b)return;SF=b.dataset.v3sf;D.body.dataset.sf=SF;D.querySelectorAll('[data-v3sf]').forEach(x=>{const on=x.dataset.v3sf===SF;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});tag($('#gr'))});
 D.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='v3theme'){const u=me();if(!u)return;u.st.theme=t.value;save();applyTheme();toast('Theme updated','ok')}
-  else if(t.id==='v3time'){const v=+t.value;t.value='';timePick(v)}});
+
+  if(t.id==='v3time'){const v=+t.value;t.value='';timePick(v)}});
 function help3(){const k=(a,b)=>`<div class="v3kb">${b}<span>${a.split('+').map(x=>`<kbd>${x}</kbd>`).join('')}</span></div>`;
-  $('#au').innerHTML='<div class="au v3help"><button class="x" data-a="cl" aria-label="Close">'+I('x')+'</button><h2>Keyboard shortcuts</h2><h4>Anywhere</h4>'+k('/','Search')+k('Ctrl+K','Command palette')+k('?','Show this help')+k('Esc','Close dialogs')+'<h4>Player</h4>'+k('Esc','Close player')+k('N','Next episode (outside the video)')+k('F','Fullscreen (outside the video)')+ '<p>Use the embedded player’s controls and shortcuts for playback.</p>'+'</div>';$('#au').classList.add('o')}
+  $('#au').innerHTML='<div class="au v3help"><button class="x" data-a="cl" aria-label="Close">'+I('x')+'</button><h2>Keyboard shortcuts</h2><h4>Anywhere</h4>'+k('/','Search')+k('Ctrl+K','Command palette')+k('?','Show this help')+k('Esc','Close dialogs')+'<h4>Player</h4>'+k('Esc','Shrink the player menu')+k('N','Next episode (outside the video)')+k('F','Fullscreen (outside the video)')+ '<p>Use the embedded player’s controls and shortcuts for playback.</p>'+'</div>';$('#au').classList.add('o')}
 // Cross-origin embeds handle their own playback keys. Do not intercept button input.
 addEventListener('keydown',e=>{const el=e.target||{},tg=el.tagName||'',typing=tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA';
   if(P){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();stop()}else if(!typing&&!['BUTTON','A'].includes(tg)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='n'||e.key==='N'){e.preventDefault();pnext()}else if(e.key==='f'||e.key==='F'){e.preventDefault();const stage=$('#player-frame');if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen()}}return}

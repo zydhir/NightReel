@@ -1,70 +1,129 @@
-/* Nightreel · Splash, page transitions, quick-add, palette, stats bars */
-/* ===== Nightreel v2 layer ===== */
-:root{--bg:#07060D;--g:rgba(255,255,255,.07);--gb:rgba(255,255,255,.16);--ease:cubic-bezier(.2,.9,.3,1);--spring:cubic-bezier(.3,1.6,.5,1)}
-::selection{background:var(--a);color:#fff}
-html{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
-#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
-#splash.out{opacity:0;visibility:hidden}
-#splash .lg{font:800 clamp(34px,8vw,72px) Unbounded,sans-serif;letter-spacing:-.04em;animation:v2pop 1s var(--ease) both}
-#splash .lg i,.logo i{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v2sh 6s linear infinite}
-#splash .bar{position:absolute;bottom:18%;width:min(260px,50vw);height:3px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
-#splash .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--a),var(--b));animation:v2ld 1.2s var(--ease) infinite}
-@keyframes v2pop{from{opacity:0;transform:scale(.8);filter:blur(12px)}}
-@keyframes v2ld{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-@keyframes v2sh{to{background-position:-300% 0}}
-#sp{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;transform-origin:left;transform:scaleX(var(--p,0));background:linear-gradient(90deg,var(--a),var(--b),var(--c));pointer-events:none}
-.spot{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(520px circle at var(--sx,50%) var(--sy,30%),rgba(255,255,255,.055),transparent 60%);mix-blend-mode:screen}
-.grain{position:fixed;inset:-100px;z-index:3;pointer-events:none;opacity:.045;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:v2gr .8s steps(5) infinite}
-@keyframes v2gr{to{transform:translate(-60px,40px)}}
-nav{transition:transform .45s var(--ease),background .3s}nav.hide{transform:translateY(-130%)}
-.btn{position:relative;overflow:hidden}.btn.tfb{position:absolute}.btn:hover{transform:translateY(-2px)}
-.btn.p::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
-.btn.p:hover::after{transform:translateX(120%)}
-.row h2{display:flex;align-items:center;gap:10px}.row h2::before{content:"";width:4px;height:1em;border-radius:4px;background:linear-gradient(var(--a),var(--b))}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.rv.in{opacity:1;transform:none}
-.pgin{animation:v2in .55s var(--ease) both}@keyframes v2in{from{opacity:0;transform:translateY(16px)}}
-.hero{height:min(82vh,760px)}
-.sl.on .bg{translate:calc(var(--hx,0)*-16px) calc(var(--hy,0)*-10px);transition:translate .4s ease-out}
-.sl::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 70% at 10% 100%,var(--amb,transparent),transparent 70%);opacity:.55}
-.sl.on .hc>*{animation:v2up .8s var(--ease) both}.sl.on .hc>:nth-child(2){animation-delay:.08s}.sl.on .hc>:nth-child(3){animation-delay:.16s}.sl.on .hc>:nth-child(4){animation-delay:.24s}
-@keyframes v2up{from{opacity:0;transform:translateY(22px);filter:blur(6px)}}
-.dots button{position:relative;overflow:hidden}.dots button.on::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:v2fill 6s linear both}
-@keyframes v2fill{from{transform:scaleX(0)}}
-.md::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80% 50% at 20% 0%,var(--amb,transparent),transparent 70%);opacity:.5}
-.card{border-radius:22px}.gr>.card{animation:v2card .55s var(--ease) both}@keyframes v2card{from{opacity:0;transform:translateY(18px) scale(.96)}}
-.rt2{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border-radius:99px;background:rgba(10,8,20,.55);border:1px solid var(--gb);font-size:12px;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(-6px);transition:.3s var(--ease)}
-.qa{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(10,8,20,.6);border:1px solid var(--gb);font-size:18px;opacity:0;transform:scale(.6);transition:.35s var(--spring)}
-.card:hover .rt2,.card:focus-visible .rt2,.card:hover .qa,.card:focus-visible .qa{opacity:1;transform:none}
-.qa.on{background:linear-gradient(135deg,var(--a),var(--b));font-size:0}.qa.on::after{content:"✓";font-size:16px;font-weight:800}
-@media (hover:none){.qa,.rt2{opacity:1;transform:none}}
-.cstrip{display:flex;align-items:center;gap:16px;margin:16px 3vw 0;padding:14px 18px;border-radius:28px;background:var(--g);border:1px solid var(--gb);backdrop-filter:var(--bl);-webkit-backdrop-filter:var(--bl)}
-.cstrip img{width:46px;aspect-ratio:2/3;border-radius:10px;object-fit:cover}.cstrip>div{flex:1;min-width:0}.cstrip small{display:block;color:var(--mu)}
-.cstrip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cstrip span{font-size:13px;color:var(--mu)}
-.cstrip i{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.cstrip u{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));text-decoration:none}
-.cmk,.pk{max-width:640px;margin:8vh auto 0;border-radius:30px;background:rgba(28,24,46,.8);backdrop-filter:var(--bl);-webkit-backdrop-filter:var(--bl);border:1px solid var(--gb);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 40px 100px rgba(0,0,0,.6);padding:18px;position:relative;animation:v2pop2 .4s var(--spring) both}
-@keyframes v2pop2{from{opacity:0;transform:translateY(24px) scale(.94)}}
-.cmk input{width:100%;padding:16px 18px;font:600 18px Figtree,sans-serif;color:var(--tx);background:rgba(0,0,0,.25);border:1px solid var(--gb);border-radius:18px;outline:none}
-#cml{max-height:50vh;overflow:auto;margin:10px 0}
-.cmr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:14px;color:var(--tx)}
-.cmr.on,.cmr:hover{background:rgba(255,255,255,.12)}.cmr img{width:32px;height:48px;border-radius:6px;object-fit:cover}.cmr .ic{width:32px;text-align:center;font-size:20px}.cmr small{color:var(--mu);margin-left:auto}
-.pk h2{font-size:22px;margin:4px 0 14px}.pk .opts{display:flex;flex-wrap:wrap;gap:10px}
-.pk .opts>button:not(.btn){padding:12px 18px;border-radius:18px;border:1px solid var(--gb);background:var(--g);font-weight:600;transition:transform .3s var(--spring)}
-.pk .opts>button:not(.btn):hover{transform:translateY(-3px);background:rgba(255,255,255,.16)}
-.pkr{display:flex;gap:18px}.pst2{flex:none;width:150px;aspect-ratio:2/3;border-radius:20px;background:var(--s2) center/cover;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.pkr h2{margin:0 0 6px}.pkr p{color:#D9D4E6;margin:8px 0 14px}
-@media (max-width:560px){.pkr{flex-direction:column}}
-.pf2{position:fixed;z-index:300;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:v2b .9s var(--ease) forwards}
-@keyframes v2b{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.3);opacity:0}}
-.stat3{display:flex;gap:12px;margin-bottom:14px}.stat3 div{flex:1;padding:12px;border-radius:18px;background:var(--g);border:1px solid var(--gb);text-align:center;color:var(--mu);font-size:12px}
-.stat3 b{display:block;font:800 22px Unbounded,sans-serif;color:var(--tx)}
-.bars{display:flex;align-items:flex-end;gap:8px;height:110px}.bars span{flex:1;height:var(--h);min-height:4px;border-radius:8px 8px 4px 4px;background:linear-gradient(var(--b),var(--a));transform-origin:bottom;animation:v2bar .9s var(--ease) both}
-@keyframes v2bar{from{transform:scaleY(0)}}.bl{display:flex;gap:8px;font-size:11px;color:var(--mu);text-align:center;margin:6px 0 14px}.bl span{flex:1}
-#pl video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
-.scn{position:absolute;inset:-5%;background-size:cover;background-position:center;animation:v2pan 40s linear infinite alternate}@keyframes v2pan{to{transform:scale(1.15) translate(-3%,2%)}}
-#pl::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(transparent 40%,rgba(0,0,0,.7)),linear-gradient(0deg,rgba(0,0,0,.85),transparent 30%,transparent 75%,rgba(0,0,0,.7))}
-.pt{pointer-events:auto;z-index:3;transition:opacity .3s}.pt .ttl{display:flex;flex-direction:column;line-height:1.2}.pt .ttl span{color:var(--mu);font-size:13px}
-.pn2{margin-left:auto;color:var(--mu);font-size:12px;max-width:40ch;text-align:right}
-.pc{position:absolute;z-index:3;left:3vw;right:3vw;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:14px 22px 8px;border-radius:32px;background:var(--g);border:1px solid var(--gb);backdrop-filter:var(--bl);-webkit-backdrop-filter:var(--bl);transition:opacity .3s}
-.pc input{width:100%;accent-color:var(--a)}.pr{display:flex;gap:10px;align-items:center;margin-top:6px}.pr button{background:none;border:0;font-size:20px;padding:6px 10px;border-radius:10px}.pr button:hover{background:rgba(255,255,255,.15)}
-#pl.hid .pc,#pl.hid .pt{opacity:0}#pl.hid{cursor:none}
-@media (prefers-reduced-motion:reduce){.grain,.spot,#splash .lg,.scn,.sl.on .hc>*,.gr>.card{animation:none!important}.rv{opacity:1;transform:none}}
+/* Nightreel 2.0 · glass and motion, loaded last.
+   Black is the base. The film's colour only shows as a soft light (--glow) moving behind the glass.
+   Real blur is kept to a few floating parts. Motion uses transform, translate, scale and opacity. */
+
+/* ========== light behind the page ========== */
+body{background:transparent}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;background-color:var(--glow);transition:background-color 1.4s ease;-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)}
+body::before{width:78vw;height:78vw;left:-26vw;top:-30vw;opacity:.22;animation:drift1 26s ease-in-out infinite alternate}
+body::after{width:66vw;height:66vw;right:-24vw;bottom:-30vw;opacity:.16;animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(30vw,24vh) scale(1.2)}}
+@keyframes drift2{to{transform:translate(-32vw,-22vh) scale(.85)}}
+
+/* ========== glass ========== */
+:root{--gls:oklch(.16 0 0/.52);--gls2:oklch(1 0 0/.065);--edge:inset 0 1px 0 oklch(1 0 0/.16),inset 0 0 0 1px oklch(1 0 0/.07);--blur:blur(24px) saturate(1.7)}
+:is(.menu,#ntf,.mm,#nrpop,#hpv,.rsd,.au,.cmk,.pk,#tabbar,.dp){background:var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),0 24px 60px oklch(0 0 0/.55)}
+:is(.menu,#ntf,.mm,#nrpop,.rsd){background:oklch(.13 0 0/.78)}
+/* these sit on the page light, so they need no blur of their own */
+:is(.pn,.availability,.empty-scene,.shf-l>*,.nrf-svcbar,.nrf-wrb,.nrd-card,.nrf-ri,.nrf-hero2,.nt-i,.nrf-day){background:var(--gls2);box-shadow:var(--edge)}
+.shf-l>*:hover,.nrd-card.on{background:oklch(1 0 0/.12)}
+.btn,.gbtn{background:oklch(1 0 0/.1);box-shadow:var(--edge)}.btn:hover,.gbtn:hover{background:oklch(1 0 0/.18)}
+.btn.p,.gbtn.pri{box-shadow:none}
+.sl.on .btn:not(.p),.md>.x,.tf-n button{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.md>.x,.tf-n button{background:var(--gls);box-shadow:var(--edge)}
+.sb,:is(.chips,.list-filters,.status-pills) button:not(.on){background:oklch(1 0 0/.08)}
+.ar{background:none!important}.ar .nri{box-sizing:content-box;padding:11px;border-radius:50%;background:oklch(.12 0 0/.72);width:22px;height:22px;box-shadow:var(--edge)}
+.tm-s{background:linear-gradient(var(--bg) 70%,transparent)}
+footer{background:oklch(0 0 0/.45);box-shadow:inset 0 1px 0 oklch(1 0 0/.08)}
+.nt-i{background:radial-gradient(80% 160% at 0 50%,color-mix(in oklab,var(--glow) 42%,transparent),transparent),var(--gls2)}
+/* colour lives in a light inside each dark tile */
+.tile{background:radial-gradient(120% 130% at 100% 110%,oklch(.6 .19 var(--h)/.85),transparent 72%),oklch(.17 .015 var(--h));box-shadow:var(--edge)}
+.nrf-hub-t,.nrf-frt{background:radial-gradient(110% 130% at 100% 0,oklch(.55 .18 var(--h)/.8),transparent 70%),oklch(.16 .015 var(--h));box-shadow:var(--edge)}
+.shf-g .sh-n{background:radial-gradient(110% 120% at 100% 0,oklch(.5 .2 285/.75),transparent 72%),oklch(.15 .02 285);box-shadow:var(--edge)}
+.shf-g .sh-v{background:radial-gradient(110% 110% at 50% 0,oklch(.55 .15 160/.6),transparent 75%),oklch(.15 .02 160);box-shadow:var(--edge)}.sh-v::before{background:linear-gradient(0deg,oklch(.15 .02 160) 45%,transparent)}
+.shf-g .sh-m::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,oklch(.08 0 0/.92) 12%,oklch(.08 0 0/.25) 70%)}
+.sh-t>i::after{background:linear-gradient(0deg,oklch(.08 0 0/.92),transparent 62%)}
+
+@media (min-width:821px){
+  :root{--rail:92px}
+  #nav{inset:12px auto 12px 12px;width:calc(var(--rail) - 14px);border-radius:24px;background:var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),0 20px 50px oklch(0 0 0/.35)}
+  /* the banner and title art run under the glass menu */
+  .hero{margin-left:calc(var(--rail)*-1)}.hc{left:calc(var(--rail) + var(--gx))}
+  .sl .bg{inset:0;--m:linear-gradient(90deg,oklch(0 0 0/.3),oklch(0 0 0/.34) 30%,#000 70%),linear-gradient(0deg,transparent 2%,#000 46%);-webkit-mask:var(--m);mask:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
+  #md{left:0;z-index:19}.md{padding-left:var(--rail)}.md .bn:not(:has(iframe)){left:0}
+  .bnx{--m:linear-gradient(90deg,oklch(0 0 0/.25),oklch(0 0 0/.32) 32%,#000 70%),linear-gradient(0deg,transparent 3%,#000 58%);-webkit-mask:var(--m);mask:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
+  #nav .nl{position:relative}#nav .nl a{position:relative;z-index:1}#nav .nl a.on{background:none}
+  .menu,#ntf{left:24px;bottom:78px}
+}
+@media (min-width:1180px){:root{--rail:244px}}
+@media (max-width:820px){#nav{background:linear-gradient(oklch(0 0 0/.72),transparent)}.nl .pill{display:none}}
+
+/* the title page keeps its own light */
+#md{background:radial-gradient(70vw 60vw at 100% 105%,color-mix(in oklab,var(--glow) 20%,transparent),transparent) fixed,var(--bg)}
+
+/* ========== menu ========== */
+.nl .pill{position:absolute;left:0;top:0;width:100%;height:42px;border-radius:var(--r1);background:oklch(1 0 0/.14);box-shadow:var(--edge);opacity:0;transition:transform .5s var(--spring),opacity .2s}
+.nl .nri,#nav .pf .nri,#nav .nrd-nav .nri{transition:transform .35s var(--spring)}
+.nl a:hover .nri,#nav .pf:hover .nri,#nav .nrd-nav:hover .nri{transform:scale(1.2) rotate(-8deg)}
+#tabbar i{transition:background-color .2s,transform .4s var(--spring)}#tabbar .on i{transform:translateY(-2px) scale(1.06)}
+
+/* ========== entrances ========== */
+.pgin{animation:pageIn .55s var(--ease) backwards}@keyframes pageIn{from{opacity:0;translate:0 26px}}
+/* a row's posters deal in one after another */
+.row.rv{opacity:1;transform:none}
+.row.rv h2{transition:opacity .5s,transform .6s var(--ease)}.row.rv:not(.in) h2{opacity:0;transform:translateX(-26px)}
+.row.rv:not(.in) :is(.sc,.tiles)>*,.row.rv:not(.in) .shf-g>*,.row.rv:not(.in) .shf-l>*{opacity:0}
+.row.rv.in :is(.sc,.tiles)>*{animation:deal .75s var(--ease) backwards;animation-delay:calc(var(--n,8)*55ms)}
+.row.rv.in .shf-g>*,.row.rv.in .shf-l>*{animation:lift .7s var(--ease) backwards;animation-delay:calc(var(--n,8)*70ms)}
+:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(1){--n:0}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(2){--n:1}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(3){--n:2}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(4){--n:3}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(5){--n:4}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(6){--n:5}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(7){--n:6}:is(.sc,.tiles,.shf-g,.shf-l,.gr)>:nth-child(8){--n:7}
+@keyframes deal{from{opacity:0;translate:90px 0;scale:.86;rotate:3deg}}
+@keyframes lift{from{opacity:0;translate:0 46px;scale:.94}}
+/* Top 10 numbers slide out from behind their posters */
+.row.rv.in .rk>b{animation:num .8s var(--ease) backwards;animation-delay:calc(var(--n,8)*55ms + .3s)}@keyframes num{from{opacity:0;translate:55% 0}}
+#mx-g>.card,#gr>.card:nth-child(-n+18),#sg>.card:nth-child(-n+18){animation:lift .55s var(--ease) backwards;animation-delay:calc(var(--n,8)*40ms)}
+.nt-l>*{animation:lift .6s var(--ease) backwards}.nt-l>:nth-child(n+3){animation-delay:.12s}.nt-l>:nth-child(n+5){animation-delay:.24s}
+.nrf-hub>*{animation:lift .6s var(--ease) backwards}.nrf-hub>:nth-child(4n+2){animation-delay:.07s}.nrf-hub>:nth-child(4n+3){animation-delay:.14s}.nrf-hub>:nth-child(4n){animation-delay:.21s}
+.vs-g>.vs-c:first-child{animation:fromL .6s var(--ease) backwards}.vs-g>.vs-c:last-child{animation:fromR .6s var(--ease) backwards}@keyframes fromL{from{opacity:0;translate:-90px 0}}@keyframes fromR{from{opacity:0;translate:90px 0}}
+
+/* ========== banner ========== */
+.sl.on .hc>.ht,.sl.on .hc>h1{animation:logoIn 1.1s var(--ease) both}@keyframes logoIn{from{opacity:0;transform:translateY(24px) scale(1.14)}}
+.ht{transform-origin:0 100%}
+.dots button{transition:height .5s var(--ease),transform .35s var(--ease);box-shadow:inset 0 0 0 1px oklch(1 0 0/.1)}@media (min-width:1001px){.dots button:hover,.dots .on{transform:translateX(-10px)}}
+/* scrolling away: the picture lags behind and the text lifts off */
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){
+  body:not(.calm) .sl .bg{animation:lag linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+  body:not(.calm) .hc{animation:off linear both;animation-timeline:scroll(root);animation-range:10vh 66vh}
+  @keyframes lag{to{translate:0 16vh}}@keyframes off{to{opacity:0;translate:0 -50px}}
+  /* posters further down a grid grow in as you scroll to them */
+  body:not(.calm) :is(#gr,#sg)>.card:nth-child(n+19){animation:grow linear both;animation-timeline:view();animation-range:entry 0% entry 75%}@keyframes grow{from{opacity:.1;translate:0 60px;scale:.82}}
+}}
+
+/* ========== title page ========== */
+.md:not(.k) .bnx{animation:bnIn 1.6s var(--ease) both}@keyframes bnIn{from{opacity:0;scale:1.14}}
+.md:not(.k) .pst{animation:pstIn .8s var(--ease) backwards}@keyframes pstIn{from{opacity:0;translate:0 60px;rotate:-4deg}}
+.md:not(.k) .mx .go>*{animation:lift .55s var(--ease) backwards}.md:not(.k) .mx .go>:nth-child(1){animation-delay:.16s}.md:not(.k) .mx .go>:nth-child(2){animation-delay:.22s}.md:not(.k) .mx .go>:nth-child(3){animation-delay:.28s}.md:not(.k) .mx .go>:nth-child(n+4){animation-delay:.34s}
+
+/* ========== hover ========== */
+/* posters tilt towards the pointer, with a light that follows it (js/flood.js sets the numbers) */
+@media (hover:hover){
+  body:not(.nozoom):not(.calm) .card:hover{transform:perspective(800px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.05);box-shadow:0 0 0 1px oklch(1 0 0/.35),0 26px 46px oklch(0 0 0/.6);z-index:3}
+  .card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--px,50%) var(--py,0%),oklch(1 0 0/.3),transparent 55%);transition:opacity .25s}.card:hover::after{opacity:1}
+}
+.btn.p{overflow:hidden}.btn.p::after{content:"";position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(90deg,transparent,oklch(.75 0 0/.55),transparent);transform:translateX(-160%) skewX(-18deg);pointer-events:none}.btn.p:hover::after{transform:translateX(330%) skewX(-18deg);transition:transform .75s var(--ease)}
+.btn:hover .nri{transform:scale(1.16)}.btn .nri{transition:transform .3s var(--spring)}
+#v3top:hover .nri{animation:hop .6s var(--ease)}@keyframes hop{40%{transform:translateY(-7px)}}
+
+/* ========== living tiles on Home (only while on screen) ========== */
+@property --yr{syntax:"<integer>";inherits:false;initial-value:1994}
+.shf-g>a{transition:transform .4s var(--ease),box-shadow .4s}.shf-g>a:hover{transform:translateY(-6px) scale(1.015)}
+.live .sh-t>i{animation:pan 16s ease-in-out infinite alternate}@keyframes pan{to{scale:1.12;translate:-2% 1%}}
+.live .sh-p::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--a);animation:ping 2.2s ease-out infinite}@keyframes ping{to{transform:scale(1.9);opacity:0}}
+.live .sh-pad u{animation:roam 11s ease-in-out infinite}@keyframes roam{20%{transform:translate(46px,16px)}45%{transform:translate(-30px,34px)}70%{transform:translate(-74px,-4px)}85%{transform:translate(-20px,-20px)}}.sh-m:hover u{translate:none}
+.sh-y em::after{content:counter(y);counter-reset:y var(--yr);font-variant-numeric:tabular-nums}.live .sh-y em::after{animation:years 18s linear infinite alternate}@keyframes years{from{--yr:1930}to{--yr:2026}}
+.sh-n i{transform-origin:0 50%}.live .sh-n i{animation:bar 7s var(--ease) infinite}.live .sh-n i:nth-child(2){animation-delay:.25s}.live .sh-n i:nth-child(3){animation-delay:.5s}@keyframes bar{0%{transform:scaleX(.2);opacity:0}12%,86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.live .sh-v i{animation:bob 4.5s ease-in-out infinite alternate}.live .sh-v i:last-child{animation-direction:alternate-reverse}@keyframes bob{from{translate:0 -7px;rotate:-2deg}to{translate:0 9px;rotate:2deg}}
+
+/* ========== motion off ========== */
+body.calm :is(.row.rv h2,.row.rv :is(.sc,.tiles,.shf-g,.shf-l)>*){opacity:1!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){.row.rv h2,.row.rv :is(.sc,.tiles,.shf-g,.shf-l)>*{opacity:1!important;transform:none!important}body::before,body::after,.live *,.live *::before,.live *::after{animation:none!important}}
+body.calm::before,body.calm::after{animation:none!important}
+/* the hover preview stays under an open title page */
+#hpv{z-index:18}
+/* trailer buttons sit beside the video, however wide it is */
+@media (min-width:821px){.tf-n{right:auto;left:min(calc(var(--gx) + (100vh - 270px)*16/9 + 22px),calc(100% - var(--gx) - 52px))}
+  .tm-s{top:12px;margin:0 var(--gx);padding:12px 16px 6px;border-radius:var(--r2);background:var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge)}}
+@media (max-width:820px){.tm-s{background:none}}
+/* the old banner text leaves before the new text arrives */
+.sl:not(.on) .hc>*{opacity:0;transition:opacity .18s}.sl.on .hc>*{animation-delay:.16s}.sl.on .hc>:nth-child(2){animation-delay:.24s}.sl.on .hc>:nth-child(3){animation-delay:.3s}.sl.on .hc>:nth-child(4){animation-delay:.36s}
+@media (max-width:820px){#nav .sb{background:oklch(.1 0 0/.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge)}#nav .sb input::placeholder,#nav .sbi{color:var(--tx)}}
+@media (min-width:821px) and (max-width:1179px) and (max-height:860px){#nav{padding:14px 0 12px;gap:3px}#nav .nl{gap:0;padding:2px 0}#nav .nl a{padding:9px 12px}#nav .pf,#nav .nrd-nav{height:34px}}

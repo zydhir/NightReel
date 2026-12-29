@@ -8,3 +8,9 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+
+# The Android app: always check for a newer file, and save it instead of opening it.
+/apps/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Nightreel.apk"
+  Cache-Control: no-cache

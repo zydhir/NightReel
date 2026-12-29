@@ -10,7 +10,7 @@ document.addEventListener('click',e=>{
   if(a==='retry-home'){LD=0;render();loadAll().then(()=>render())}
   else if(a==='retry-soon'){const grid=$('#sg');if(grid)grid.innerHTML=skel(12);loadSoon(true)}
   else if(a==='retry-title')openShared(location.hash.slice(1));
-  else if(a==='open'){if(q)addRs(q);detail(id)}
+  else if(a==='open'){if(q)addRs(q);window.NR_OPEN?NR_OPEN(id,t):detail(id)}
   else if(a==='play')play(id,t.dataset.ep?+t.dataset.ep:null);
   else if(a==='list'){if(!needAuth(()=>detail(id)))return;const u=me(),k=u.list.indexOf(id);k<0?u.list.push(id):u.list.splice(k,1);if(k<0){u.ws=u.ws||{};u.ws[id]='want'}else if(u.ws)delete u.ws[id];save();toast(k<0?'Added to My List':'Removed from My List',k<0?'ok':'');
     if(t.dataset.h)document.querySelectorAll('[data-h][data-id="'+id+'"]').forEach(b=>b.innerHTML=k<0?I('check')+' In List':I('plus')+' My List');else{detail(id,1);rr()}}
@@ -99,9 +99,13 @@ async function hyd(id){const c=C[id];if(c.v3)return;c.dv=1;
     c.sim=[...((d.recommendations||{}).results||[]),...((d.similar||{}).results||[])].map(x=>ing(x,c.mt)).filter(Boolean).map(x=>x.i).filter((v,n,a)=>a.indexOf(v)===n).slice(0,14);
     c.det=1;c.v3=1;saveCat()}catch(e){c.dv=0;toast('Failed to load details','err')}
   if($('#md').classList.contains('o')&&curD===id)detail(id,1)}
-async function loadAll(){const ld=(p,x,mt)=>T(p,x).then(r=>(r.results||[]).map(i=>ing(i,mt)).filter(Boolean)).catch(()=>[]);
-  [L.trend,L.pm,L.tm,L.ps,L.an,L.new]=await Promise.all([ld('/trending/all/week','',''),ld('/movie/popular','','movie'),ld('/movie/top_rated','','movie'),ld('/tv/popular','','tv'),ld('/discover/tv','&with_genres=16&with_original_language=ja&sort_by=popularity.desc','tv'),ld('/movie/now_playing','','movie')]);
-  FEAT=L.trend.filter(c=>c.b).slice(0,5);LD=1;saveCat();if(!L.trend.length)toast('Failed to load from TMDB. Check your internet.','err')}
+async function loadAll(){const ld=(p,x,mt)=>T(p,x).then(r=>(r.results||[]).map(i=>ing(i,mt)).filter(Boolean)).catch(()=>[]),
+  // two pages: titles already shown higher up are skipped, and one page left rows half empty
+  ld2=(p,x,mt)=>Promise.all([ld(p,x,mt),ld(p,x+'&page=2',mt)]).then(a=>[...new Set(a.flat())]);
+  [L.trend,L.pm,L.tm,L.ps,L.an,L.new]=await Promise.all([ld('/trending/all/week','',''),ld2('/movie/popular','','movie'),ld2('/movie/top_rated','','movie'),ld('/tv/popular','','tv'),ld('/discover/tv','&with_genres=16&with_original_language=ja&sort_by=popularity.desc','tv'),ld2('/movie/now_playing','','movie')]);
+  // the banner takes turns: a trending title, then a new release
+  const hot=L.trend.filter(c=>c.b),fresh=L.new.filter(c=>c.b&&!hot.slice(0,5).includes(c));
+  FEAT=[hot[0],fresh[0],hot[1],fresh[1],hot[2]].filter(Boolean);if(FEAT.length<5)FEAT=[...new Set([...FEAT,...hot,...fresh])].slice(0,5);LD=1;saveCat();if(!L.trend.length)toast('Failed to load from TMDB. Check your internet.','err')}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='provider-region'){if(!REGIONS.some(x=>x[0]===t.value))return;me().st.region=t.value;save();$('#availability').innerHTML=providerMarkup(curD)}
   else if(t.id==='so'){SO=t.value;render()}
@@ -121,7 +125,8 @@ loadA();acct();
 if(!location.hash.slice(1)){const s0=me()&&me().st&&me().st.home;if(s0&&KN.includes(s0))location.hash=s0}
 render();
 authCfg().catch(()=>{});
-loadAll().then(()=>{render();chkRem()});
+// a tab opened for the player skips the home page lists (js/watch.js loads them if the viewer goes there)
+if(!location.hash.startsWith('#watch-'))loadAll().then(()=>{render();chkRem()});
 if(SB)SB.auth.onAuthStateChange((ev,s)=>{const us=s&&s.user;
   if((ev==='INITIAL_SESSION'||ev==='SIGNED_IN')&&us){if(!AUTH||AUTH.id!==us.id)afterSignIn(us,ev==='SIGNED_IN')}
   else if(ev==='SIGNED_OUT'){AUTH=null;loadA();acct();render();toast('Signed out');if(location.hash.slice(1)==='auth'){AUTHMODE='in';render()}}

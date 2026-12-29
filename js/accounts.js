@@ -195,7 +195,7 @@ ${AUTH&&prov==='email'?'<input id="np" type="password" placeholder="New password
 ${AUTH?`<p class="synline">${SYNCO?'<b>'+I('check')+' Synced</b> — your list follows your account on every device':'Your account is signed in; cloud sync turns on once the app_state table exists in Supabase (one SQL paste — see the README).'}</p><div class="rowb"><button class="btn" data-a="out">Sign out</button></div>`:'<p class="synline">Data lives in this browser only until you sign in.</p>'}
 <div class="rowb"><button class="btn dng" data-a="del">Reset all data</button></div></section></div></div>`}
 function acct(){const u=me(),r=document.documentElement.style;
-  if(u){const q=PAL[u.ac]||PAL[0];r.setProperty('--a',q[0]);r.setProperty('--b',q[1])}else{r.removeProperty('--a');r.removeProperty('--b')}
+  // Colours come from js/flood.js (the film on screen, or the accent picked in Appearance).
   const st=u?u.st:{};
   document.body.classList.toggle('calm',!!u&&!ON(st,'anim'));
   document.body.classList.toggle('nozoom',!!u&&!ON(st,'cz'));

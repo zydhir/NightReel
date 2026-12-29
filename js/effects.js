@@ -3,7 +3,14 @@
 (()=>{
 const A=document;let lastR='',ly=0,tk=0;
 // splash
-Promise.race([new Promise(r=>addEventListener('load',()=>setTimeout(r,120))),new Promise(r=>setTimeout(r,900))]).then(()=>{const s=$('#splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),800)}});
+(async()=>{const s=$('#splash');if(!s)return;const fp=performance.getEntriesByType('paint')[0],t0=fp?fp.startTime:performance.now(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const still=A.body.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen=0;try{seen=sessionStorage.getItem('nr_in');sessionStorage.setItem('nr_in',1)}catch(e){}
+  const home=()=>/^#?(home)?$/.test(location.hash);
+  // On Home it stays until the banner picture is there, so the site opens finished instead of half-loaded.
+  const ready=async()=>{while(home()&&!LD)await wait(60);if(!home()||!FEAT[0])return;const im=new Image();im.src='https://image.tmdb.org/t/p/w1280'+FEAT[0].b;await im.decode().catch(()=>{})};
+  await Promise.race([ready(),wait(3600)]);await wait(Math.max(0,(still?0:seen?1000:1350)-(performance.now()-t0)));
+  s.classList.add('out');setTimeout(()=>s.remove(),still?60:1520)})();
 // light, cheap effects: cursor spotlight, film grain, scroll progress, hiding nav, hero parallax
 if(false){const sp=A.createElement('div');sp.className='spot';A.body.append(sp);let r=0;
   addEventListener('pointermove',e=>{if(r)return;r=requestAnimationFrame(()=>{r=0;sp.style.setProperty('--sx',e.clientX+'px');sp.style.setProperty('--sy',e.clientY+'px');
@@ -44,13 +51,13 @@ A.addEventListener('click',e=>{const t=e.target.closest('.qa');if(!t)return;e.st
 // overlay helper + command palette
 function ovlBox(id){let b=$('#'+id);if(!b){b=A.createElement('div');b.id=id;b.className='ovl';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');A.body.append(b)}return b}
 const surprise=()=>{const b=A.createElement('button');b.dataset.a='rnd';A.body.append(b);b.click();b.remove()};
-const CMD=[['home','Home','#home'],['film','Movies','#movies'],['tv','Series','#series'],['sparkles','Anime','#anime'],['calendar','Coming soon','#soon'],['heart','My List','#list'],['clock','Watch history','#history'],['settings','Profile and settings','#profile'],['dice','Surprise me','',surprise],['target','Tonight’s pick','',()=>openPick()]];
+const CMD=[['home','Home','#home'],['film','Movies','#movies'],['tv','Series','#series'],['sparkles','Anime','#anime'],['calendar','Coming soon','#soon'],['heart','My List','#list'],['clock','Watch history','#history'],['settings','Profile and settings','#profile'],['play','Trailers','#trailers'],['sliders','Vibe mixer','#mixer'],['moon','Movie night planner','#night'],['rewind','Time machine','#time'],['trophy','Higher or Lower','#versus'],['zap','Discover','#discover'],['dice','Surprise me','',surprise],['target','Tonight’s pick','',()=>openPick()]];
 function openCmd(){const b=ovlBox('cmk');b.innerHTML='<div class="cmk"><input id="cmi" placeholder="Search titles or jump to a page…" autocomplete="off" aria-label="Command palette"><div id="cml" role="listbox"></div><small class="mu">↑ ↓ move · Enter open · Esc close</small></div>';b.classList.add('o');
   const inp=$('#cmi'),list=$('#cml');let items=[],ix=0,tm=0;
   const go=it=>{closeOvl(b);setTimeout(it.run,230)},paint=()=>{list.innerHTML=items.map((it,n)=>'<button class="cmr'+(n===ix?' on':'')+'" data-n="'+n+'" role="option">'+(it.img?'<img alt="" src="'+it.img+'">':'<span class="ic">'+I(it.ic)+'</span>')+'<span>'+esc(it.t)+'</span><small>'+esc(it.s||'')+'</small></button>').join('')||'<p class="mu" style="padding:12px">No matches.</p>'};
   const tItem=c=>({img:'https://image.tmdb.org/t/p/w92'+c.p,t:c.t,s:TY[c.ty]+' · '+(c.y||''),run:()=>detail(c.i)});
   const build=()=>{const v=inp.value.trim().toLowerCase(),nav=CMD.filter(c=>!v||c[1].toLowerCase().includes(v)).map(c=>({ic:c[0],t:c[1],s:'Go to',run:c[3]||(()=>{location.hash=c[2]})}));
-    items=[...nav.slice(0,v?3:10),...(v?C.filter(c=>c.t.toLowerCase().includes(v)).slice(0,6).map(tItem):[])];ix=0;paint();
+    items=[...nav.slice(0,v?3:16),...(v?C.filter(c=>c.t.toLowerCase().includes(v)).slice(0,6).map(tItem):[])];ix=0;paint();
     if(v.length>1){clearTimeout(tm);tm=setTimeout(async()=>{try{const j=await T('/search/multi','&include_adult=false&query='+encodeURIComponent(v));if(inp.value.trim().toLowerCase()!==v)return;
       const seen=new Set(items.map(i=>i.t)),extra=(j.results||[]).map(x=>ing(x)).filter(c=>c&&!seen.has(c.t)).slice(0,5).map(tItem);saveCat();items=[...items,...extra];paint()}catch(e){}},250)}};
   inp.oninput=build;inp.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(items.length){ix=(ix+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;paint();const el=list.querySelector('.on');el&&el.scrollIntoView({block:'nearest'})}}else if(e.key==='Enter'&&items[ix])go(items[ix])};

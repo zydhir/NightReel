@@ -98,25 +98,23 @@ function playSomething(){const u=me();let pool=u?pick(u):[];if(pool.length<4)poo
 // Player controls are provided by the selected embedded player.
 // ---- iOS tab bar (phones) ----
 const tbar=D.createElement('div');tbar.id='tabbar';tbar.setAttribute('role','navigation');tbar.setAttribute('aria-label','Tabs');
-tbar.innerHTML=[['home','home','Home'],['soon','flame','New & Hot'],['search','search','Search'],['profile','me','My Reel']].map(([r,i,l])=>`<button data-tb="${r}"><i>${i==='me'?'<span class="tbav"></span>':I(i)}</i>${l}</button>`).join('');D.body.append(tbar);
+tbar.innerHTML=[['home','home','Home'],['trailers','play','Trailers'],['discover','zap','Discover'],['search','search','Search'],['profile','me','You']].map(([r,i,l])=>`<button data-tb="${r}"><i>${i==='me'?'<span class="tbav"></span>':I(i)}</i>${l}</button>`).join('');D.body.append(tbar);
 tbar.onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;const r=b.dataset.tb;if(r==='search'){scrollTo({top:0,behavior:'smooth'});$('#nav').classList.remove('hide');setTimeout(()=>$('#q').focus(),150)}else if(location.hash.slice(1)===r)scrollTo({top:0,behavior:'smooth'});else location.hash=r};
 function tabSync(){const r=location.hash.slice(1)||'home';tbar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',q?b.dataset.tb==='search':b.dataset.tb===r))}
 // ---- Appearance studio ----
 if(PAL.length<=6)PAL.push(['#0A84FF','#5E5CE6'],['#FF9F0A','#FF375F'],['#30D158','#64D2FF'],['#BF5AF2','#FF2D55'],['#FFD60A','#FF9F0A'],['#E50914','#FF6B6B'],['#64D2FF','#0A84FF'],['#D1D1D6','#8E8E93']);
-const THEMES=[['midnight','Midnight','#07070B','#2a2140'],['oled','True black','#000','#1a1a1a'],['graphite','Graphite','#18181B','#3a3a40'],['ink','Ink blue','#050913','#1F2B47'],['ocean','Ocean','#03090D','#183240'],['forest','Forest','#050B08','#1D2F23'],['plum','Plum','#0B0610','#2D1D3D'],['ember','Ember','#0B0706','#33201B']];
-const FONTS=[['system','System','-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif'],['inter','Inter','Inter,sans-serif'],['grotesk','Grotesk','"Bricolage Grotesque",sans-serif'],['rounded','Rounded','ui-rounded,"SF Pro Rounded",Nunito,sans-serif'],['serif','Serif','Fraunces,Georgia,serif']];
-const FONT_URL={rounded:'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap',serif:'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap'};
+const THEMES=[['midnight','Black','#000','#3a3a3e'],['film','Film colour','#3a2a6b','#9d86ff'],['deep','Deep colour','#17122b','#4b3c86'],['mono','Grey','#1c1c1f','#77777d']];
+const FONTS=[['night','Nightreel','Gabarito,sans-serif'],['system','System','-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif'],['inter','Inter','Inter,sans-serif'],['grotesk','Grotesk','"Bricolage Grotesque",sans-serif'],['rounded','Rounded','ui-rounded,"SF Pro Rounded",Nunito,sans-serif'],['serif','Serif','Fraunces,Georgia,serif']];
+const FONT_URL={inter:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',grotesk:'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap',rounded:'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap',serif:'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap'};
 const segA=(k,o,def)=>`<div class="seg2" role="group">${o.map(([v,l])=>`<button data-ap="${k}" data-v="${v}" class="${String(S(k,def))===String(v)?'on':''}" aria-pressed="${String(S(k,def))===String(v)}">${l}</button>`).join('')}</div>`;
 const tgA=(k,l,d,def,orig)=>{const on=orig?ON(me().st,k):!!S(k,def);return `<button class="tg${on?' on':''}" data-apt="${k}" data-def="${def}"${orig?' data-orig="1"':''} aria-pressed="${on}"><span>${l}<small>${d}</small></span><i></i></button>`};
-window.NR_APPEAR=u=>{const st=u.st,th=st.theme||'midnight',fn=st.font||'system',hm=st.home||'home',glass=st.glass||(ON(st,'gls')?'frost':'clear');
+window.NR_APPEAR=u=>{const st=u.st,th=THEMES.some(t=>t[0]===st.theme)?st.theme:'midnight',fn=st.font||'night',hm=st.home||'home';
   return `<section class="pn ap5"><h3>${I('palette')} Look &amp; feel</h3>
-<p class="setlb">Theme</p><div class="thg">${THEMES.map(([v,l,c1,c2])=>`<button class="thb${th===v?' on':''}" data-ap="theme" data-v="${v}" aria-pressed="${th===v}"><i style="background:linear-gradient(135deg,${c2},${c1} 70%)"></i><span>${l}</span></button>`).join('')}</div>
-<p class="setlb">Accent color</p><div class="sw sw5">${PAL.map((p,n)=>`<button data-ap="ac" data-v="${n}" class="${(u.ac||0)===n?'on':''}" style="background:linear-gradient(135deg,${p[0]},${p[1]})" aria-label="Accent ${n+1}" aria-pressed="${(u.ac||0)===n}"></button>`).join('')}</div>
+${tgA('flow','Colour from the film','The light behind the page takes the colour of the title on screen',1)}<p class="setlb">Background</p><div class="thg">${THEMES.map(([v,l,c1,c2])=>`<button class="thb${th===v?' on':''}" data-ap="theme" data-v="${v}" aria-pressed="${th===v}"><i style="background:linear-gradient(135deg,${c2},${c1} 70%)"></i><span>${l}</span></button>`).join('')}</div>
+<p class="setlb">Or pick one colour</p><div class="sw sw5">${PAL.map((p,n)=>`<button data-ap="ac" data-v="${n}" class="${(u.ac||0)===n?'on':''}" style="background:linear-gradient(135deg,${p[0]},${p[1]})" aria-label="Accent ${n+1}" aria-pressed="${(u.ac||0)===n}"></button>`).join('')}</div>
 <p class="setlb">Font</p><div class="fng">${FONTS.map(([v,l,ff])=>`<button class="fnb${fn===v?' on':''}" data-ap="font" data-v="${v}" aria-pressed="${fn===v}"><b style="font-family:${ff.replace(/"/g,'&quot;')}">Aa</b><span>${l}</span></button>`).join('')}</div>
 <p class="setlb">Text size</p>${segA('tsz',[['s','Small'],['m','Default'],['l','Large'],['xl','Extra large']],'m')}
-<p class="setlb">Corners</p>${segA('rad',[['round','Round'],['soft','Soft'],['sharp','Sharp']],'round')}
-<p class="setlb">Glass</p><div class="seg2" role="group">${[['frost','Frosted'],['clear','Clear'],['solid','Solid']].map(([v,l])=>`<button data-ap="glass" data-v="${v}" class="${glass===v?'on':''}" aria-pressed="${glass===v}">${l}</button>`).join('')}</div>
-<p class="setlb">Background</p>${segA('bgx',[['aurora','Aurora'],['vivid','Vivid'],['plain','Plain']],'aurora')}</section>
+<p class="setlb">Corners</p>${segA('rad',[['round','Round'],['soft','Soft'],['sharp','Sharp']],'round')}</section>
 <section class="pn ap5"><h3>${I('layout')} Layout</h3>
 <p class="setlb">Poster size</p>${segA('psz',[[0,'Compact'],[1,'Regular'],[2,'Large']],1)}
 <p class="setlb">Poster titles</p>${segA('ctt',[['hover','On hover'],['always','Always'],['off','Hidden']],'hover')}
@@ -129,19 +127,20 @@ ${tgA('cz','Poster zoom &amp; tilt','Posters lift toward your cursor on hover',1
 ${tgA('hm','Rotate home banner','Cycle the big banner every 6 seconds',1,1)}
 ${tgA('hpv','Hover preview cards','Pop out a quick-info card when you hover a poster',1)}
 ${tgA('hvt','Hover scene previews','Slowly cycle through scene stills inside the hover card',1)}
+${tgA('lgo','Film title art','Show the film’s real logo instead of plain text',1)}
 ${tgA('t10','Top 10 badges','Mark this week’s Top 10 on posters',1)}
 ${tgA('rtb','Rating badges','Show the star score on posters',1)}
 ${tgA('ds','Data saver','Smaller images: faster on slow connections',0,1)}</section>`};
 function loadFont(f){const url=FONT_URL[f];if(!url||D.querySelector('link[data-font="'+f+'"]'))return;const l=D.createElement('link');l.rel='stylesheet';l.href=url;l.dataset.font=f;D.head.append(l)}
 function applyAppear(){const u=me();if(!u)return;const st=u.st,set=(k,v,def)=>{if(v===undefined||v===def)delete H.dataset[k];else H.dataset[k]=v};
-  set('theme',st.theme,'midnight');set('font',st.font,'system');set('tsz',st.tsz,'m');set('rad',st.rad,'round');set('bgx',st.bgx,'aurora');set('ctt',st.ctt,'hover');set('hero',st.hero,'tall');set('dens',st.dens,'comfy');
-  set('glass',st.glass==='solid'?'solid':undefined);set('rtb',st.rtb===0?'0':undefined);if(st.font)loadFont(st.font);
+  set('theme',st.theme,'midnight');set('font',st.font,'night');set('tsz',st.tsz,'m');set('rad',st.rad,'round');set('ctt',st.ctt,'hover');set('hero',st.hero,'tall');set('dens',st.dens,'comfy');
+  set('rtb',st.rtb===0?'0':undefined);if(st.font)loadFont(st.font);
   bell.hidden=false;const av=tbar.querySelector('.tbav');if(av)av.innerHTML=u.pic?`<img src="${u.pic}" alt="">`:esc(u.av);updBell()}
 D.addEventListener('click',e=>{const t=e.target.closest('[data-ap],[data-apt]');if(!t)return;const u=me();if(!u)return;const st=u.st;
   if(t.dataset.apt){const k=t.dataset.apt,orig=t.dataset.orig,on=orig?ON(st,k):!!S(k,+t.dataset.def);st[k]=on?0:1;save();
     if(k==='ds')Object.keys(AC).forEach(x=>delete AC[x]);acct();t.classList.toggle('on',!on);t.setAttribute('aria-pressed',!on);if(k==='ds'||k==='rtb'||k==='t10')tagCards();return}
   const k=t.dataset.ap,v=t.dataset.v;
-  if(k==='ac')u.ac=+v;else if(k==='psz')st.psz=+v;else if(k==='glass'){st.glass=v;st.gls=v==='frost'?1:0}else st[k]=v;
+  if(k==='ac'){u.ac=+v;st.flow=0;const fl=D.querySelector('[data-apt="flow"]');if(fl){fl.classList.remove('on');fl.setAttribute('aria-pressed',false)}}else if(k==='psz')st.psz=+v;else st[k]=v;
   save();acct();const grp=t.closest('.seg2,.thg,.fng,.sw');if(grp)grp.querySelectorAll('[data-ap]').forEach(b=>{const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})});
 // ---- privacy panel ----
 const privacyHTML=()=>`<section class="pn v4p"><h3>${I('shield')} Privacy</h3><p class="mu" style="margin:0 0 6px">Clear what you’ve left behind on this device.</p><div class="rowb"><button class="btn" data-v4="clrs">Clear search history</button><button class="btn" data-v4="clrv">Clear recently viewed</button><button class="btn" data-v4="clrr">Clear likes &amp; ratings</button></div></section>`;
