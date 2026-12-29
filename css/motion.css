@@ -133,3 +133,11 @@ body.calm::before,body.calm::after{animation:none!important}
 .logo:hover::before{transform:scale(1.08) rotate(-4deg)}
 .dp a.logo,.dp a.logo:hover,.dp a.logo.on{background:none;border-color:transparent;box-shadow:none;gap:0}
 #nav .logo{font-size:27px}@media (min-width:821px) and (max-width:1179.98px){#nav .logo{font-size:0;background:none;justify-content:center}#nav .logo::before{width:33px;height:34px;margin:0}}@media (max-width:480px){#nav .logo{font-size:20px}}
+/* rows: the big Top 10 numbers may not make a row scroll up and down, and posters get room to lift */
+.sc{overflow-y:hidden;padding-top:24px}.row h2{margin-bottom:-6px}.rk>b{overflow-x:visible;overflow-y:clip;overflow-clip-margin:6px}
+/* row arrows sit up by the title, clear of the posters */
+.ar{top:-37px;bottom:auto;left:auto;width:38px;min-width:0;height:38px;display:grid;place-items:center;opacity:.75}
+.ar.r{left:auto;right:var(--gx)}.ar.l{left:auto;right:calc(var(--gx) + 46px)}
+.ar .nri{padding:0;width:20px;height:20px;background:none;box-shadow:none}.ar{border-radius:50%;background:oklch(1 0 0/.1)!important;transition:opacity .2s,background .2s}
+.rw:hover .ar{opacity:1}.ar:hover{background:oklch(1 0 0/.22)!important}.rw:not(.go) .ar.l,.rw.at1 .ar.r{opacity:.28}.rw.fit .ar{display:none}
+@media (hover:none){.ar{display:none}}@media (hover:hover){.row:has(.rw) h2{padding-right:calc(var(--gx) + 100px)}}

@@ -29,44 +29,20 @@
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=2">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gabarito:wght@600;700;800;900&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="js/cloud.js?v=20270205"></script><!-- Connects the site to its backend, cloudflare/worker.js -->
 <!-- Styles load in this order; later files override earlier ones. -->
-<link rel="stylesheet" href="css/app.css?v=20270113"><!-- Nightreel 2.0: colours, side rail, home, posters, title page, settings, everything shared -->
-<link rel="stylesheet" href="css/admin.css?v=20270113"><!-- Admin panel and announcement banner -->
-<link rel="stylesheet" href="css/features.css?v=20270113"><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, watch order, calendar, Wrapped -->
-<link rel="stylesheet" href="css/play.css?v=20270113"><!-- Home shelf, Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
-<link rel="stylesheet" href="css/download.css?v=20270113"><!-- Apps download page -->
-<link rel="stylesheet" href="css/password.css?v=20270113"><!-- Forgot and reset password pages -->
-<link rel="stylesheet" href="css/search.css?v=20270113"><!-- Search page -->
-<link rel="stylesheet" href="css/motion.css?v=20270113"><!-- Glass and animation; keep last -->
+<link rel="stylesheet" href="css/app.css?v=20270205"><!-- Nightreel 2.0: colours, side rail, home, posters, title page, settings, everything shared -->
+<link rel="stylesheet" href="css/admin.css?v=20270205"><!-- Admin panel and announcement banner -->
+<link rel="stylesheet" href="css/features.css?v=20270205"><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, watch order, calendar, Wrapped -->
+<link rel="stylesheet" href="css/play.css?v=20270205"><!-- Home shelf, Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
+<link rel="stylesheet" href="css/download.css?v=20270205"><!-- Apps download page -->
+<link rel="stylesheet" href="css/password.css?v=20270205"><!-- Forgot and reset password pages -->
+<link rel="stylesheet" href="css/search.css?v=20270205"><!-- Search page -->
+<link rel="stylesheet" href="css/motion.css?v=20270205"><!-- Glass and animation; keep last -->
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="lg"><span class="bm"></span><i style="--k:7">n</i><i style="--k:6">i</i><i style="--k:5">g</i><i style="--k:4">h</i><i style="--k:3">t</i><i style="--k:2">r</i><span class="e"><span class="rl"></span><b>e</b></span><span class="e"><span class="rl"></span><b>e</b></span><i style="--k:0">l</i></div></div>
-<!--
-  Nightreel - single-file streaming front-end. Auth powered by Supabase.
-  Finish setup in your Supabase dashboard:
-  1) IMPORTANT - the free-tier built-in emailer sends only ~2 emails per hour. With "Confirm email"
-     ON (default), every signup sends one - once you hit the cap, signups fail with
-     "email rate limit exceeded" for up to an hour. While testing: Authentication -> Sign In / Up
-     -> turn "Confirm email" OFF, and email+password accounts are created instantly.
-     For production: connect a real SMTP (Resend/Postmark) under Authentication -> SMTP.
-  2) Social login: enable Google and Discord under Authentication -> Providers and configure
-     their client IDs and secrets in Supabase. Set the redirect/callback URL in BOTH provider
-     dashboards to: https://pgvtdnpblfiaptsjtixr.supabase.co/auth/v1/callback
-     Do not put provider secrets in this HTML. Removing Apple here does not disable it in Supabase.
-  3) Authentication -> URL Configuration: add this page's URL to "Site URL" and "Redirect URLs".
-     Google/Apple sign-in needs the page hosted over http(s) (GitHub Pages / Netlify / Vercel, or
-     `python3 -m http.server` for local testing). Opening the file straight from disk won't finish OAuth.
-  4) Recommended - cloud sync of your list/history/notes: SQL Editor -> run:
-       create table if not exists app_state (
-         user_id uuid primary key references auth.users on delete cascade,
-         data jsonb not null default '{}'::jsonb,
-         updated_at timestamptz not null default now());
-       alter table app_state enable row level security;
-       create policy "own state" on app_state for all
-         using (auth.uid() = user_id) with check (auth.uid() = user_id);
-     Until then everything works - data just stays in this browser.
--->
+<!-- Nightreel front-end. Accounts, sync and admin run on Cloudflare: see cloudflare/SETUP.md -->
 <nav id="nav"><button class="hb" id="hb" aria-label="Open menu" aria-expanded="false"><svg class="nri" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="logo" href="#home">night<i>reel</i></a>
   <div class="nl" id="nl"><a href="#home">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#anime">Anime</a><a href="#soon">Coming soon</a><a href="#list">My List</a><a href="#stats">Stats</a></div>
@@ -101,26 +77,26 @@
 <div id="toast"></div>
 <input type="file" id="avf" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
 <!-- Scripts must stay in this order: later files build on the ones above them. -->
-<script src="js/icons.js?v=20270113"></script><!-- SVG icon set used everywhere -->
-<script src="js/core.js?v=20270113"></script><!-- Helpers, storage, TMDB requests, title catalog, artwork -->
-<script src="js/accounts.js?v=20270113"></script><!-- Supabase sign-in, cloud sync, settings page, account menu -->
-<script src="js/views.js?v=20270113"></script><!-- Cards, rows, My List page, home hero markup -->
+<script src="js/icons.js?v=20270205"></script><!-- SVG icon set used everywhere -->
+<script src="js/core.js?v=20270205"></script><!-- Helpers, storage, TMDB requests, title catalog, artwork -->
+<script src="js/accounts.js?v=20270205"></script><!-- Sign-in, cloud sync, settings page, account menu -->
+<script src="js/views.js?v=20270205"></script><!-- Cards, rows, My List page, home hero markup -->
 <script src="js/info-pages.js?v=20261108b"></script><!-- About, Privacy, Terms, DMCA and Contact pages (set CONTACT_EMAIL here) -->
-<script src="js/pages.js?v=20270113"></script><!-- Router (render), history, coming soon, people, browse grids, hero rotation -->
+<script src="js/pages.js?v=20270205"></script><!-- Router (render), history, coming soon, people, browse grids, hero rotation -->
 <script src="js/detail.js?v=20261108b"></script><!-- Title detail popup, seasons and episodes, where to watch -->
 <script src="js/player.js?v=20261108b"></script><!-- CineSrc, Xtream and Vidy player integration -->
-<script src="js/events.js?v=20270113"></script><!-- Click and keyboard handlers, data loading, start-up -->
-<script src="js/effects.js?v=20270113"></script><!-- Splash, scroll effects, quick add, command palette, Tonight’s pick -->
-<script src="js/stats-search.js?v=20270113"></script><!-- Stats page, new episodes, search filters, title links, player keys -->
-<script src="js/appearance-ui.js?v=20270113"></script><!-- Appearance settings, glass dropdowns, hover cards, Top 10, notifications, player extras, tab bar -->
-<script src="js/features.js?v=20270113"></script><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, people, watch order, services filter, Wrapped, release calendar -->
-<script src="js/download.js?v=20270113"></script><!-- Apps download page (#download) -->
-<script src="js/password.js?v=20270113"></script><!-- Forgot password (#forgot) and new password (#reset) pages -->
-<script src="js/flood.js?v=20270113"></script><!-- Film colour, title logos, side-rail icons, poster transition -->
-<script src="js/play.js?v=20270113"></script><!-- Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
-<script src="js/search.js?v=20270113"></script><!-- Search page: instant results, plain-language searches, closest matches -->
-<script src="js/watch.js?v=20270113"></script><!-- Opens the player in its own tab and runs its Dynamic Island -->
+<script src="js/events.js?v=20270205"></script><!-- Click and keyboard handlers, data loading, start-up -->
+<script src="js/effects.js?v=20270205"></script><!-- Splash, scroll effects, quick add, command palette, Tonight’s pick -->
+<script src="js/stats-search.js?v=20270205"></script><!-- Stats page, new episodes, search filters, title links, player keys -->
+<script src="js/appearance-ui.js?v=20270205"></script><!-- Appearance settings, glass dropdowns, hover cards, Top 10, notifications, player extras, tab bar -->
+<script src="js/features.js?v=20270205"></script><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, people, watch order, services filter, Wrapped, release calendar -->
+<script src="js/download.js?v=20270205"></script><!-- Apps download page (#download) -->
+<script src="js/password.js?v=20270205"></script><!-- Forgot password (#forgot) and new password (#reset) pages -->
+<script src="js/flood.js?v=20270205"></script><!-- Film colour, title logos, side-rail icons, poster transition -->
+<script src="js/play.js?v=20270205"></script><!-- Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
+<script src="js/search.js?v=20270205"></script><!-- Search page: instant results, plain-language searches, closest matches -->
+<script src="js/watch.js?v=20270205"></script><!-- Opens the player in its own tab and runs its Dynamic Island -->
 <script src="js/ads.js?v=20261108b"></script><!-- Adsterra ads (Social Bar, Native Banner, 160x300 Banner & Smartlink) and viewer protections -->
-<script src="js/admin.js?v=20270113"></script><!-- Admin panel (#admin) and announcement banner; access is enforced by Supabase, see admin-setup.sql -->
+<script src="js/admin.js?v=20270205"></script><!-- Admin panel (#admin) and announcement banner; access is enforced by cloudflare/worker.js -->
 </body>
 </html>

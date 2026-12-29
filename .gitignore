@@ -12,3 +12,7 @@
 !/.gitignore
 !/_headers
 !/.assetsignore
+!/wrangler.jsonc
+!/cloudflare/
+.dev.vars*
+.wrangler/

@@ -26,7 +26,11 @@ function amb(p,el){if(!el||!p)return;const set=c=>el.style.setProperty('--amb',c
     for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),s=mx-Math.min(d[i],d[i+1],d[i+2]);if(mx>40&&s>25){r+=d[i]*s;g+=d[i+1]*s;b+=d[i+2]*s;n+=s}}
     if(n){const c='rgba('+(r/n|0)+','+(g/n|0)+','+(b/n|0)+',.9)';AMB[p]=c;set(c)}}catch(e){}};im.src='https://image.tmdb.org/t/p/w92'+p}
 // per-page extras
-const rvo=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvo.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
+// row arrows: gone when everything fits, dimmed at either end
+window.NR_ENDS=s=>{const w=s&&s.closest('.rw');if(!w)return;const m=s.scrollWidth-s.clientWidth;w.classList.toggle('fit',m<8);w.classList.toggle('go',s.scrollLeft>=8);w.classList.toggle('at1',s.scrollLeft>m-8)};
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('sc'))NR_ENDS(e.target)},{capture:true,passive:true});
+document.addEventListener('pointerover',e=>{const w=e.target.closest&&e.target.closest('.rw');if(w)NR_ENDS(w.querySelector('.sc'))},{passive:true});
+const rvo=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvo.unobserve(e.target);NR_ENDS(e.target.querySelector('.sc'))}}),{rootMargin:'0px 0px -8% 0px'}):null;
 function strip(){return;const u=me();if(!u||!$('#hero')||$('.cstrip'))return;const cw=conts();if(!cw.length)return;const c=cw[0],p=u.prog[c.i],pc=Math.min(100,p.t/(c.m*60)*100),d=A.createElement('div');d.className='cstrip';
   d.innerHTML='<img alt="" src="https://image.tmdb.org/t/p/w185'+c.p+'"><div><small>Continue watching</small><b>'+esc(c.t)+'</b><span>'+(c.ty==='M'?'':se(c,p.ep)+' · ')+Math.round(pc)+'% watched</span><i><u style="width:'+pc+'%"></u></i></div><button class="btn p" data-a="play" data-id="'+c.i+'">'+I('play')+' Resume</button>';$('#hero').after(d)}
 function activity(){const u=me(),g=A.querySelector('.pgrid');if(!u||!g||g.querySelector('.act'))return;const days=u.days||{},iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),

@@ -29,10 +29,8 @@ document.addEventListener('click',e=>{
   else if(a==='slide')slide(+t.dataset.n);
   else if(a==='authm')goAuth(t.dataset.m);
   else if(a==='pwv'){const i=t.parentElement.querySelector('input');if(i){i.type=i.type==='password'?'text':'password';t.innerHTML=I(i.type==='password'?'eye':'eyeOff')}}
-  else if(a==='conf'){AUTHMODE='in';render()}
   else if(a==='more'){const m=t.parentElement.querySelector('.mm');const open=m&&!m.hidden;document.querySelectorAll('.mm').forEach(x=>x.hidden=true);if(m&&!open){m.hidden=false;t.setAttribute('aria-expanded','true')}else t.setAttribute('aria-expanded','false')}
   else if(a==='oi')oauth(t.dataset.v);
-  else if(a==='rsnd')resend();
   else if(a==='auth'){$('#menu').classList.remove('o');goAuth(t.dataset.m==='up'?'up':'in')}
   else if(a==='out'){$('#menu').classList.remove('o');if(AUTH&&SB){clearTimeout(SYNCT);syncNow().then(ok=>{if(!ok&&!confirm('Cloud sync failed. Sign out anyway? Your data will remain on this browser.'))return;SB.auth.signOut().then(({error})=>{if(error)toast(AMAP(error),'err')}).catch(()=>toast('Could not sign out','err'))})}else{AUTH=null;loadA();acct();render();toast('Signed out')}}
   else if(a==='av'){me().av=t.dataset.v;me().pic='';save();acct();t.closest('#au')?onboard():render()}
@@ -40,7 +38,6 @@ document.addEventListener('click',e=>{
   else if(a==='gn'){const g=me().gn,k=g.indexOf(t.dataset.g);k<0?g.push(t.dataset.g):g.splice(k,1);save();t.closest('#au')?onboard():render()}
   else if(a==='tg'){const st=me().st,k=t.dataset.k;st[k]=ON(st,k)?0:1;if(k==='ds')Object.keys(AC).forEach(key=>delete AC[key]);save();acct();render()}
   else if(a==='sv'){const n=$('#nm').value.trim();if(n){me().name=n;save();acct();render();toast('Saved','ok')}}
-  else if(a==='pw'){if(!AUTH||!SB)return toast('Sign in with an email account to change your password','err');const el=$('#np'),n=el?el.value:'';if(n.length<6)return toast('New password needs 6+ characters','err');SB.auth.updateUser({password:n}).then(({error})=>{if(error)toast(AMAP(error.message),'err');else{el.value='';toast('Password updated','ok')}},()=>toast('Could not reach the sign-in service','err'))}
   else if(a==='clc')CF('Clear your continue-watching progress?',()=>{me().prog={};save();render();toast('Continue watching cleared')});
   else if(a==='cll')CF('Clear every title from My List?',()=>{me().list=[];me().ws={};save();render();toast('My List cleared')});
   else if(a==='del')CF('Reset all watch data, lists, notes and settings for this account on this device?',()=>{A={name:A.name,email:A.email,at:A.at,pf:[{name:'Me',list:[],prog:{},av:'🦊',pic:'',ac:0,gn:[],st:{auto:1,anim:1},at:Date.now(),rt:{}}],cur:0};save();acct();render();toast('Everything reset','ok')});
@@ -130,5 +127,4 @@ if(!location.hash.startsWith('#watch-'))loadAll().then(()=>{render();chkRem()});
 if(SB)SB.auth.onAuthStateChange((ev,s)=>{const us=s&&s.user;
   if((ev==='INITIAL_SESSION'||ev==='SIGNED_IN')&&us){if(!AUTH||AUTH.id!==us.id)afterSignIn(us,ev==='SIGNED_IN')}
   else if(ev==='SIGNED_OUT'){AUTH=null;loadA();acct();render();toast('Signed out');if(location.hash.slice(1)==='auth'){AUTHMODE='in';render()}}
-  else if(ev==='PASSWORD_RECOVERY'&&us){AUTH=us;loadA();acct();goAuth('rec')}
   else if(ev==='USER_UPDATED'&&us){AUTH=us;acct()}});

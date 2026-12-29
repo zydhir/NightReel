@@ -32,20 +32,23 @@ function statsPage(){const u=me();if(!u)return '<div class="pg"><h1>Your stats</
 <section class="pn"><h3>How you rate</h3>${r10.length?bars(hist,hist.map((_,n)=>n+1),hmx):'<p class="mu">Rate titles out of 10 from the More menu on any title to see your curve here.</p>'}</section>
 </div>${top.length?`<h2 class="ph">Your highest rated</h2><div class="gr">${top.map(([i,v])=>card(C[i],{s:'You: '+v+'/10'})).join('')}</div>`:''}</div>`}
 // ---- new episodes for shows you follow ----
-let NE={key:'',items:null,busy:''};window.NR_NE=()=>NE;
+// items: shows you follow (also used by notifications). more: popular shows that fill the rest of the row.
+let NE={key:'',items:null,more:[],busy:''};window.NR_NE=()=>NE;
 const dFrom=s=>(Date.parse(s+'T12:00:00')-Date.now())/864e5;
 const dayLbl=s=>{const d=Math.round(dFrom(s)),dt=new Date(s+'T12:00:00');return d===0?'Today':d===1?'Tomorrow':d===-1?'Yesterday':d>1&&d<7?dt.toLocaleDateString(undefined,{weekday:'long'}):dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-async function newEps(){const u=me();if(!u)return;
-  const ids=[...new Set([...u.list,...Object.keys(u.prog).map(Number)])].filter(i=>C[i]&&C[i].mt==='tv').slice(0,16);if(!ids.length)return;
-  const key=ids.join(',');if(NE.key===key&&NE.items)return paintNE();if(NE.busy===key)return;NE.busy=key;
-  const out=[];await Promise.all(ids.map(async i=>{try{const d=await T('/tv/'+C[i].tid),n=d.next_episode_to_air,l=d.last_episode_to_air;
-    if(n&&n.air_date&&dFrom(n.air_date)>-1&&dFrom(n.air_date)<=30)out.push({i,e:n,up:1});
-    else if(l&&l.air_date&&dFrom(l.air_date)>=-14&&dFrom(l.air_date)<=0)out.push({i,e:l,up:0})}catch(e){}}));
-  if(NE.busy!==key)return;NE={key,items:out.sort((a,b)=>a.e.air_date<b.e.air_date?-1:1),busy:''};paintNE()}
-function paintNE(){const r=location.hash.slice(1)||'home';if(r!=='home'||q||!LD||!NE.items||!NE.items.length||$('#v3ne'))return;
+async function newEps(){const u=me();
+  const ids=u?[...new Set([...u.list,...Object.keys(u.prog).map(Number)])].filter(i=>C[i]&&C[i].mt==='tv').slice(0,16):[];
+  const pop=[...new Set([...(L.trend||[]),...(L.ps||[])].filter(c=>c&&c.mt==='tv'&&c.b&&!ids.includes(c.i)).map(c=>c.i))].slice(0,14);if(!ids.length&&!pop.length)return;
+  const key=ids.join(',')+'|'+pop.join(',');if(NE.key===key&&NE.items)return paintNE();if(NE.busy===key)return;NE.busy=key;
+  const out=[],more=[];await Promise.all([...ids,...pop].map(async i=>{try{const d=await T('/tv/'+C[i].tid),n=d.next_episode_to_air,l=d.last_episode_to_air;
+    const mine=ids.includes(i),to=mine?out:more;
+    if(n&&n.air_date&&dFrom(n.air_date)>-1&&dFrom(n.air_date)<=(mine?30:14))to.push({i,e:n,up:1});
+    else if(l&&l.air_date&&dFrom(l.air_date)>=(mine?-14:-7)&&dFrom(l.air_date)<=0)to.push({i,e:l,up:0})}catch(e){}}));
+  if(NE.busy!==key)return;const soon=(a,b)=>a.e.air_date<b.e.air_date?-1:1;NE={key,items:out.sort(soon),more:more.sort((a,b)=>pop.indexOf(a.i)-pop.indexOf(b.i)),busy:''};paintNE()}
+function paintNE(){const r=location.hash.slice(1)||'home';if(r!=='home'||q||!LD||!NE.items||!(NE.items.length+NE.more.length)||$('#v3ne'))return;
   const host=[...$('#app').children].find(el=>el.tagName==='DIV'&&!el.className&&!el.id);if(!host)return;
-  const lab={};NE.items.forEach(x=>lab[x.i]=(x.up?'':'New · ')+'S'+x.e.season_number+' E'+x.e.episode_number+' · '+dayLbl(x.e.air_date));
-  const w=D.createElement('div');w.id='v3ne';w.innerHTML=row('New episodes for you',NE.items.map(x=>C[x.i]),{f:c=>({s:lab[c.i]})});host.prepend(w)}
+  const all=[...NE.items,...NE.more].slice(0,14),lab={};all.forEach(x=>lab[x.i]=(x.up?'':'New · ')+'S'+x.e.season_number+' E'+x.e.episode_number+' · '+dayLbl(x.e.air_date));
+  const w=D.createElement('div');w.id='v3ne';w.innerHTML=row(NE.items.length?'New episodes for you':'New episodes',all.map(x=>C[x.i]),{w:1,f:c=>({s:lab[c.i]})});host.prepend(w);if(window.NR_ENDS)NR_ENDS(w.querySelector('.sc'))}
 // ---- My List: time-boxed pick + queue length ----
 function listExtras(){const u=me(),tools=$('.list-tools');if(!u||!tools||$('#v3time'))return;
   const queue=u.list.map(i=>C[i]).filter(c=>c&&watchState(u,c.i)!=='finished');

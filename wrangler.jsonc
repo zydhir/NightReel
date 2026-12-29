@@ -1,0 +1,16 @@
+{
+  // Cloudflare settings for nightreel.zydhir2x11.workers.dev. No secrets in here: see cloudflare/SETUP.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nightreel",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // .assetsignore lists the only files that may be published.
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/account"] },
+  // One visitor can make at most 240 requests a minute to the backend. Checked without using the database.
+  "ratelimits": [{ "name": "RL", "namespace_id": "1001", "simple": { "limit": 240, "period": 60 } }],
+  "d1_databases": [{ "binding": "DB", "database_name": "nightreel", "database_id": "33dc4ced-77bf-40b7-8656-ddf8b39a9885", "migrations_dir": "cloudflare/migrations" }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}

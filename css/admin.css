@@ -160,3 +160,7 @@ body.nr-ads-paused>:not([data-nr-own],.ovl,.pf2,[data-a],#nr-ann-wrap,#adm-drawe
   .nr-ad-native.has-ad{margin:16px var(--gx) 6px;padding:12px 14px;border-radius:16px}
   #nr-home-top:empty+.nr-ad-native.has-ad:not([hidden]){margin-top:calc(78px + env(safe-area-inset-top,0px))}
 }
+#adm-unlock{width:min(340px,100%);margin:0 auto}
+#adm-unlock input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--tx);font:500 16px var(--fb);outline:none}
+#adm-unlock input:focus{border-color:var(--tx)}
+#adm-unlock .err{min-height:20px;margin:0 0 6px}

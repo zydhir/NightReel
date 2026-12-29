@@ -1,24 +1,24 @@
 // Nightreel · Admin panel (#admin) and the site-wide announcement banner.
-// Access is enforced by Supabase (see admin-setup.sql): this file only shows what the database lets an admin read.
+// Access is enforced by the server (cloudflare/worker.js): this file only shows what it lets an admin read.
 (()=>{
 const D=document,$$=(s,r=D)=>[...r.querySelectorAll(s)];
 KN.push('admin');
 const BLUE='#3987e5',CAT={M:['Movies','#3987e5'],S:['Series','#d95926'],A:['Anime','#199e70']};
 const ADM={tab:'overview',state:'idle',err:'',users:[],rows:[],dg:null,q:'',sort:'joined',dir:-1,sel:null,loadedAt:0,checks:null,ann:null};
-window.NR_ADMIN=false;let known=false,setupMissing=false;
+window.NR_ADMIN=false;let known=false;
 const fmtD=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—';
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':s<2592000?Math.floor(s/86400)+'d ago':fmtD(t)};
 const n0=v=>Number(v||0).toLocaleString();
 // ---- who is an admin (asked of the database, never decided here) ----
 async function checkAdmin(){if(!SB||!AUTH){NR_ADMIN=false;known=true;if(window.NR_ADS)NR_ADS.notifyAdmin();return}
-  try{const {data,error}=await SB.rpc('is_admin');if(error){setupMissing=/PGRST202|42883|could not find the function/i.test((error.code||'')+' '+(error.message||''));NR_ADMIN=false}else{setupMissing=false;NR_ADMIN=data===true}}
+  try{const {data,error}=await SB.rpc('is_admin');NR_ADMIN=!error&&data===true}
   catch(e){NR_ADMIN=false}
   known=true;if(window.NR_ADS)NR_ADS.notifyAdmin();acct();if(location.hash==='#admin'&&!q)render()}
 const _as=afterSignIn;afterSignIn=async function(){const r=await _as.apply(this,arguments);checkAdmin();return r};
 const _a=acct;acct=function(){_a.apply(this,arguments);if(!AUTH){NR_ADMIN=false;known=true}
   const m=$('#menu'),pl=m&&m.querySelector('a[href="#profile"]');if(NR_ADMIN&&pl&&!m.querySelector('a[href="#admin"]'))pl.insertAdjacentHTML('beforebegin','<a href="#admin">'+I('shield')+' Admin panel</a>')};
 // ---- data ----
-async function load(){if(!NR_ADMIN)return;ADM.state='loading';ADM.err='';if(ADM.tab!=='ads'&&ADM.tab!=='announce')paint();
+async function load(){if(!NR_ADMIN||!SB.auth.adminOpen())return;ADM.state='loading';ADM.err='';if(ADM.tab!=='ads'&&ADM.tab!=='announce')paint();
   try{const [u,s]=await Promise.all([SB.rpc('admin_users'),SB.from('app_state').select('user_id,data,updated_at')]);
     if(u.error)throw u.error;if(s.error)throw s.error;ADM.users=u.data||[];ADM.rows=s.data||[];ADM.dg=digest();ADM.state='ok';ADM.loadedAt=Date.now()}
   catch(e){ADM.state='error';ADM.err=(e&&e.message)||'Could not load admin data'}
@@ -125,7 +125,7 @@ function adsVipCardHTML(){
   const myEmail=(AUTH&&AUTH.email||'').trim().toLowerCase();
   const suggestions=(ADM.users||[]).map(u=>(u.email||'').trim().toLowerCase()).filter(e=>e&&!set.has(e)).slice(0,8);
   const allKnown=(ADM.users||[]).map(u=>(u.email||'').trim().toLowerCase()).filter(Boolean);
-  return card('Ad-free accounts',`<p class="mu">Add any email address you choose — whenever that person is signed into Nightreel on any device, they will see <b>zero ads</b> (no Social Bar, Native Banner, sidebar banner, or Smartlink).</p>
+  return card('Ad-free accounts',`<p class="mu">Add the email of someone who already has an account. Whenever they are signed in, on any device, they will see <b>zero ads</b> (no Social Bar, Native Banner, sidebar banner, or Smartlink).</p>
 <div class="adm-vip-form"><input id="ads-vip-input" type="email" list="ads-vip-datalist" placeholder="Enter email (e.g. friend@gmail.com)" autocomplete="off" spellcheck="false" aria-label="Email address for ad-free access"><button class="btn p" type="button" data-adm="ads-vip-add">${I('plus')} Add email</button></div>
 <datalist id="ads-vip-datalist">${allKnown.map(e=>`<option value="${esc(e)}">`).join('')}</datalist>
 ${suggestions.length?`<div class="adm-vip-picks"><span class="mu">Quick-add user:</span>${suggestions.map(e=>`<button type="button" class="adm-vip-chip" data-adm="ads-vip-pick" data-v="${esc(e)}">${I('plus')} ${esc(e)}</button>`).join('')}</div>`:''}
@@ -209,7 +209,7 @@ ${tg('ads-skip-auth',c.skipAuth!==false,'Skip on Sign-in & Legal pages','Keep si
 <div id="ads-side">${card('Your browser &amp; admin controls',`<p class="mu">These controls only affect <b>you</b> — they never turn off ads for visitors.</p>
 ${tg('ads-device-pause',devPause,'Pause ads on this browser only','Mute all ads on this PC/phone without changing anything for visitors','ads-local-tg')}
 ${tg('ads-skip-admin',!!c.skipAdmin,'Skip ads when signed in as admin','Automatically hide ads for your admin login while visitors still see them')}
-<div class="rowb" style="margin-top:12px"><button class="btn" data-adm="ads-probe">${I('refresh')} Re-test connection</button><button class="btn" data-adm="ads-test-smart">${I('external')} Test Smartlink</button><button class="btn" data-adm="ads-reset-cap">${I('clock')} Reset my cooldown</button></div>`,'<span class="adm-scope loc">Only affects you</span>')}<div id="ads-status-cards">${adsSideHTML(c)}</div>${card('Live banner test · <code>'+esc(location.hostname||'local')+'</code>',`<p class="mu" style="margin:0 0 10px;font-size:13px">Loads your real Adsterra <code>160×300</code> unit inside this browser to verify connectivity and domain fill.</p><div id="ads-live-preview" class="adm-prev-stage"></div>`,`<button class="btn" data-adm="ads-probe">${I('refresh')} Reload</button>`)}</div></div>`;
+<div class="rowb" style="margin-top:12px"><button class="btn" data-adm="ads-probe">${I('refresh')} Re-test connection</button><button class="btn" data-adm="ads-test-smart">${I('external')} Test Smartlink</button><button class="btn" data-adm="ads-reset-cap">${I('clock')} Reset my cooldown</button></div>`,'<span class="adm-scope loc">Only affects you</span>')}<div id="ads-status-cards">${adsSideHTML(c)}</div>${card('Live banner test','<p class="mu">Real ads can’t load on this page, so that a bad ad can never reach the admin panel. Open any title on the site to see the live banner.</p>')}</div></div>`;
 }
 function adsPrev(){const s=$('#ads-status-cards');if(s)s.innerHTML=adsSideHTML(readAdsDraft());const vw=$('#ads-vip-wrap');if(vw&&(!D.activeElement||D.activeElement.id!=='ads-vip-input'))vw.innerHTML=adsVipCardHTML()}
 async function persistAdsDraft(showFullToast){
@@ -221,7 +221,7 @@ async function persistAdsDraft(showFullToast){
   adsPrev();
   if(showFullToast){
     if(res.synced)toast(res.cfg.active?'Published live for everyone':'Ads paused for everyone','ok');
-    else toast('Saved on this browser (run admin-setup.sql in Supabase to sync globally)','ok');
+    else toast('Saved on this browser only. The server didn’t accept it','ok');
   }else{
     toast(res.synced?(res.cfg.active?'Updated for everyone':'Ads paused for everyone'):'Updated on this browser','ok');
   }
@@ -240,7 +240,7 @@ async function persistAnn(){
   if(link&&!safeLink(link))return toast('The link must start with https:// or #','err');
   const annVal={...(ADM.ann&&ADM.ann.ads?{ads:ADM.ann.ads,ads_updated_at:ADM.ann.ads_updated_at}:{}),text,link,kind,active};
   const {error}=await SB.from('site_config').upsert({key:'announcement',value:annVal,updated_at:new Date().toISOString()});
-  if(error)return toast(/site_config/.test(error.message)?'Run admin-setup.sql first':error.message,'err');
+  if(error)return toast(error.message,'err');
   ADM.ann=annVal;toast(active?'Announcement published for everyone':'Announcement hidden for everyone','ok');store.set('nr_ann_x','');loadAnn();
 }
 function vSystem(){const c=ADM.checks,st={ok:['check','Working','good'],warn:['alert','Check','warn'],bad:['x','Problem','bad'],run:['refresh','Checking…','run']};
@@ -248,11 +248,11 @@ function vSystem(){const c=ADM.checks,st={ok:['check','Working','good'],warn:['a
   let tm=0;try{for(let i=0;i<sessionStorage.length;i++)if(sessionStorage.key(i).startsWith('tm:'))tm++}catch(e){}
   return `<div class="adm-grid">${card('Health checks',c?`<div class="adm-checks">${c.map(x=>{const s=st[x.s];return `<div class="adm-chk ${s[2]}"><span class="adm-st">${I(s[0])} ${s[1]}</span><b>${x.n}</b><small>${esc(x.d)}</small></div>`}).join('')}</div>`:empty('Running checks…'),`<button class="btn" data-adm="checks">${I('refresh')} Re-run</button>`)}
 ${card('This browser',`<dl class="fact"><div><dt>Saved data on this device</dt><dd>${(loc/1024).toFixed(0)} KB</dd></div><div><dt>Titles in local catalog</dt><dd>${n0(C.length)}</dd></div><div><dt>Cached TMDB responses</dt><dd>${n0(tm)}</dd></div><div><dt>Address</dt><dd>${esc(location.origin)}</dd></div></dl><div class="rowb"><button class="btn" data-adm="clear-cache">${I('trash')} Clear TMDB cache</button><button class="btn" data-adm="export">${I('download')} Export all data</button></div>`)}</div>`}
-async function runChecks(){ADM.checks=[{n:'Supabase sign-in service',s:'run',d:''},{n:'Synced data table',s:'run',d:''},{n:'Announcement & ad settings',s:'run',d:''},{n:'TMDB movie data',s:'run',d:''},{n:'Sign-in providers',s:'run',d:''},{n:'Adsterra status',s:'run',d:''}];paint();
+async function runChecks(){ADM.checks=[{n:'Sign-in service',s:'run',d:''},{n:'Synced data table',s:'run',d:''},{n:'Announcement & ad settings',s:'run',d:''},{n:'TMDB movie data',s:'run',d:''},{n:'Sign-in providers',s:'run',d:''},{n:'Adsterra status',s:'run',d:''}];paint();
   const set=(i,s,d)=>{ADM.checks[i]={...ADM.checks[i],s,d};if(ADM.tab==='system')paint()};
-  const t0=performance.now();authCfg(true).then(c=>c?set(0,'ok','Reachable in '+Math.round(performance.now()-t0)+' ms'):set(0,'bad','Could not reach Supabase auth settings'));
-  SB.from('app_state').select('user_id',{count:'exact',head:true}).then(({count,error})=>error?set(1,'bad',error.message):set(1,'ok',n0(count)+' rows'));
-  SB.from('site_config').select('key',{count:'exact',head:true}).then(({error})=>error?set(2,'warn','Run admin-setup.sql to create it'):set(2,'ok','Ready'));
+  const t0=performance.now();authCfg(true).then(c=>c?set(0,'ok','Reachable in '+Math.round(performance.now()-t0)+' ms'):set(0,'bad','Could not reach it'));
+  SB.from('app_state').select('user_id',{count:'exact',head:true}).then(({count,error})=>error?set(1,'bad',error.message):set(1,'ok',n0(count)+' accounts'));
+  SB.from('site_config').select('key',{count:'exact',head:true}).then(({error})=>error?set(2,'warn',error.message):set(2,'ok','Ready'));
   const t1=performance.now();T('/configuration').then(()=>set(3,'ok','Responding in '+Math.round(performance.now()-t1)+' ms (may be cached)'),()=>set(3,'bad','TMDB did not respond. Check the API key'));
   authCfg().then(c=>{if(!c)return set(4,'warn','Unknown');const ex=c.external||{},on=['email','google','discord'].filter(k=>ex[k]);set(4,on.length?'ok':'warn',on.length?'Enabled: '+on.join(', '):'None enabled')});
   if(window.NR_ADS){const st=NR_ADS.status(),c=st.cfg,on=['Social Bar','Native','160×300','Smartlink'].filter((_,i)=>[c.socialOn&&st.social.src,c.nativeOn&&st.native.src,c.bannerOn&&st.banner.src,c.smartMode!=='off'&&st.smart.url][i]);set(5,c.active&&on.length?'ok':'warn',c.active?(on.length?'Enabled: '+on.join(', '):'Enabled, all formats off'):'Paused')}else set(5,'warn','js/ads.js not loaded')}
@@ -268,8 +268,6 @@ async function loadAnn(){if(!SB)return;try{const {data,error}=await SB.from('sit
     if(matchMedia('(max-width:720px)').matches)setTimeout(()=>{if(!w.isConnected)return;w.classList.add('out');setTimeout(()=>w.remove(),400)},6000)}catch(e){}}
 // ---- page ----
 function gate(t,p,btn){return `<div class="pg"><div class="empty-scene adm-gate"><div aria-hidden="true">${I('shield')}</div><b>${t}</b><p>${p}</p>${btn||''}</div></div>`}
-function setup(){return `<div class="pg"><div class="page-heading"><div><h1>${I('shield')} Admin setup</h1><p>One step left: the database rules that make this panel private.</p></div></div>
-<div class="pgrid"><section class="pn"><h3>Turn on the admin panel</h3><ol class="adm-steps"><li>Open your project at <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> and go to <b>SQL Editor → New query</b>.</li><li>Open <b>admin-setup.sql</b> from the Night Reel folder, and replace <code>YOUR-EMAIL-HERE</code> (near the bottom) with the email you sign in to Nightreel with.</li><li>Paste the whole file into Supabase and press <b>Run</b>. The last result should list your email.</li><li>Come back here and reload. The panel appears, and an <b>Admin panel</b> link shows in your account menu.</li></ol><p class="mu">Only accounts in the admins table can read other users’ data. Supabase enforces that, so nobody else gets in even if they find this page.</p><div class="rowb"><button class="btn p" data-adm="recheck">${I('refresh')} I ran it, check again</button></div></section></div></div>`}
 function shell(){return `<div class="pg adm"><div class="page-heading"><div><h1>${I('shield')} Admin</h1><p>${esc(AUTH.email||'')} · <span id="adm-upd">${ADM.loadedAt?'updated '+ago(ADM.loadedAt):'loading…'}</span></p></div><div class="rowb"><button class="btn" data-adm="refresh">${I('refresh')} Refresh</button><button class="btn" data-adm="export">${I('download')} Export</button></div></div>
 <div class="adm-tabs" role="tablist">${TABS.map(([k,l,ic])=>`<button role="tab" aria-selected="${ADM.tab===k}" class="${ADM.tab===k?'on':''}" data-adm="tab" data-v="${k}">${I(ic)}${l}</button>`).join('')}</div><div id="adm-body"></div></div>`}
 function body(){const t=ADM.tab;if(t==='ads')return vAds();if(t==='announce')return vAnnounce();if(t==='system')return vSystem();
@@ -283,8 +281,13 @@ function paint(){drawer();const b=$('#adm-body');if(!b)return;const f=D.activeEl
   if(f){const i=$('#adm-q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 function page(){if(!AUTH)return gate('Admin','Sign in with your admin account to continue.','<button class="btn p" data-a="auth" data-m="in">Sign in</button>');
   if(!SB)return gate('Admin','The sign-in service didn’t load. Check your connection and reload.');
-  if(!known)return gate('Admin','Checking access…');if(setupMissing)return setup();
-  if(!NR_ADMIN)return gate('Not available','This page is only for the site owner.','<a class="btn" href="#home">Back to Home</a>');return shell()}
+  if(!known)return gate('Admin','Checking access…');
+  if(!NR_ADMIN)return gate('Not available','This page is only for the site owner.<br><small>Your account ID: <code>'+esc(AUTH.id)+'</code></small>','<a class="btn" href="#home">Back to Home</a>');
+  if(!SB.auth.adminOpen())return gate('Unlock admin','Type your password again to open the admin panel. It locks after an hour or when you leave.','<form id="adm-unlock"><input type="email" autocomplete="username" value="'+esc(AUTH.email||'')+'" hidden><div class="fg"><input name="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required autofocus></div><div class="err" role="alert"></div><button class="btn p" style="width:100%;justify-content:center">Unlock</button></form>');return shell()}
+window.NR_LOCKED=()=>{ADM.state='idle';ADM.sel=null;if(location.hash==='#admin')render()};
+D.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='adm-unlock')return;e.preventDefault();const b=f.querySelector('button'),er=f.querySelector('.err');b.disabled=true;b.textContent='Checking…';er.textContent='';
+  const r=await SB.auth.unlockAdmin(f.elements.p.value);if(r.error){b.disabled=false;b.textContent='Unlock';er.textContent=r.error.message;return}
+  await Promise.all([window.NR_ADS&&NR_ADS.loadRemote(),loadAnn()]);ADM.state='idle';render()});
 const _r=render;render=function(){if(location.hash.slice(1)==='admin'&&!q){SEEN.clear();GR=null;io.disconnect();const ht=$('#nr-home-top');if(ht)ht.innerHTML='';$$('#nl a,.dp a').forEach(a=>a.classList.remove('on'));
     $('#app').innerHTML=page();if($('#adm-body')){paint();if(ADM.state==='idle')load();if(ADM.tab==='system'&&!ADM.checks)runChecks()}return}
   ADM.sel=null;drawer();_r.apply(this,arguments)};
@@ -315,7 +318,8 @@ D.addEventListener('click',async e=>{const t=e.target.closest('[data-adm]');if(!
   else if(a==='ads-vip-add'){if(!window.NR_ADS)return;const inp=$('#ads-vip-input');if(!inp)return;
     const res=await NR_ADS.addAdFreeEmail(inp.value,{ann:ADM.ann});if(!res.ok)return toast(res.error,'err');
     if(res.annValue)ADM.ann=res.annValue;inp.value='';const vw=$('#ads-vip-wrap');if(vw)vw.innerHTML=adsVipCardHTML();adsPrev();
-    toast('No ads enabled for '+res.added.join(', '),'ok')}
+    const none=ADM.state==='ok'?res.added.filter(x=>!ADM.users.some(u=>(u.email||'').toLowerCase()===x)):[];
+    if(none.length)toast('No account uses '+none[0]+' yet. Remove it and add it again after they sign up','err');else toast('No ads enabled for '+res.added.join(', '),'ok')}
   else if(a==='ads-vip-pick'){if(!window.NR_ADS)return;const em=t.dataset.v;
     const res=await NR_ADS.addAdFreeEmail(em,{ann:ADM.ann});if(!res.ok)return toast(res.error,'err');
     if(res.annValue)ADM.ann=res.annValue;const vw=$('#ads-vip-wrap');if(vw)vw.innerHTML=adsVipCardHTML();adsPrev();
