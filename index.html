@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nightreel · Find tonight’s watch</title>
 <meta name="description" content="Discover trending movies, series and anime, see where to stream them, watch trailers and keep your own list.">
-<meta name="theme-color" content="#17132a">
+<meta name="theme-color" content="#000000">
 <meta property="og:title" content="Nightreel">
 <meta property="og:description" content="Discover trending movies, series and anime, see where to stream them and keep your own list.">
 <meta property="og:type" content="website">
 <!-- Link previews (Discord, iMessage, WhatsApp, X). When your own domain is live, replace the workers.dev address below with it. -->
 <meta property="og:site_name" content="Nightreel">
 <meta property="og:url" content="https://nightreel.zydhir2x11.workers.dev/">
-<meta property="og:image" content="https://nightreel.zydhir2x11.workers.dev/img/og.png">
+<meta property="og:image" content="https://nightreel.zydhir2x11.workers.dev/img/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Nightreel: find tonight's watch">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,23 +22,23 @@
 <link rel="preconnect" href="https://directyp.org" crossorigin>
 <!-- Add to Home Screen: opens full-screen like an app, with the Nightreel icon -->
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nightreel">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B7BFF'/%3E%3Cstop offset='1' stop-color='%23FF7AA8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2309080F'/%3E%3Cpath d='M18 46V18h6l16 18V18h6v28h-6L24 28v18z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=2">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gabarito:wght@600;700;800;900&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <!-- Styles load in this order; later files override earlier ones. -->
-<link rel="stylesheet" href="css/app.css?v=20270110"><!-- Nightreel 2.0: colours, side rail, home, posters, title page, settings, everything shared -->
-<link rel="stylesheet" href="css/admin.css?v=20270110"><!-- Admin panel and announcement banner -->
-<link rel="stylesheet" href="css/features.css?v=20270110"><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, watch order, calendar, Wrapped -->
-<link rel="stylesheet" href="css/play.css?v=20270110"><!-- Home shelf, Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
-<link rel="stylesheet" href="css/download.css?v=20270110"><!-- Apps download page -->
-<link rel="stylesheet" href="css/password.css?v=20270110"><!-- Forgot and reset password pages -->
-<link rel="stylesheet" href="css/search.css?v=20270110"><!-- Search page -->
-<link rel="stylesheet" href="css/motion.css?v=20270110"><!-- Glass and animation; keep last -->
+<link rel="stylesheet" href="css/app.css?v=20270113"><!-- Nightreel 2.0: colours, side rail, home, posters, title page, settings, everything shared -->
+<link rel="stylesheet" href="css/admin.css?v=20270113"><!-- Admin panel and announcement banner -->
+<link rel="stylesheet" href="css/features.css?v=20270113"><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, watch order, calendar, Wrapped -->
+<link rel="stylesheet" href="css/play.css?v=20270113"><!-- Home shelf, Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
+<link rel="stylesheet" href="css/download.css?v=20270113"><!-- Apps download page -->
+<link rel="stylesheet" href="css/password.css?v=20270113"><!-- Forgot and reset password pages -->
+<link rel="stylesheet" href="css/search.css?v=20270113"><!-- Search page -->
+<link rel="stylesheet" href="css/motion.css?v=20270113"><!-- Glass and animation; keep last -->
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="lg"><span class="bm"></span><i style="--k:7">n</i><i style="--k:6">i</i><i style="--k:5">g</i><i style="--k:4">h</i><i style="--k:3">t</i><i style="--k:2">r</i><span class="e"><span class="rl"></span><b>e</b></span><span class="e"><span class="rl"></span><b>e</b></span><i style="--k:0">l</i></div></div>
@@ -101,26 +101,26 @@
 <div id="toast"></div>
 <input type="file" id="avf" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
 <!-- Scripts must stay in this order: later files build on the ones above them. -->
-<script src="js/icons.js?v=20270110"></script><!-- SVG icon set used everywhere -->
-<script src="js/core.js?v=20270110"></script><!-- Helpers, storage, TMDB requests, title catalog, artwork -->
-<script src="js/accounts.js?v=20270110"></script><!-- Supabase sign-in, cloud sync, settings page, account menu -->
-<script src="js/views.js?v=20270110"></script><!-- Cards, rows, My List page, home hero markup -->
+<script src="js/icons.js?v=20270113"></script><!-- SVG icon set used everywhere -->
+<script src="js/core.js?v=20270113"></script><!-- Helpers, storage, TMDB requests, title catalog, artwork -->
+<script src="js/accounts.js?v=20270113"></script><!-- Supabase sign-in, cloud sync, settings page, account menu -->
+<script src="js/views.js?v=20270113"></script><!-- Cards, rows, My List page, home hero markup -->
 <script src="js/info-pages.js?v=20261108b"></script><!-- About, Privacy, Terms, DMCA and Contact pages (set CONTACT_EMAIL here) -->
-<script src="js/pages.js?v=20270110"></script><!-- Router (render), history, coming soon, people, browse grids, hero rotation -->
+<script src="js/pages.js?v=20270113"></script><!-- Router (render), history, coming soon, people, browse grids, hero rotation -->
 <script src="js/detail.js?v=20261108b"></script><!-- Title detail popup, seasons and episodes, where to watch -->
 <script src="js/player.js?v=20261108b"></script><!-- CineSrc, Xtream and Vidy player integration -->
-<script src="js/events.js?v=20270110"></script><!-- Click and keyboard handlers, data loading, start-up -->
-<script src="js/effects.js?v=20270110"></script><!-- Splash, scroll effects, quick add, command palette, Tonight’s pick -->
-<script src="js/stats-search.js?v=20270110"></script><!-- Stats page, new episodes, search filters, title links, player keys -->
-<script src="js/appearance-ui.js?v=20270110"></script><!-- Appearance settings, glass dropdowns, hover cards, Top 10, notifications, player extras, tab bar -->
-<script src="js/features.js?v=20270110"></script><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, people, watch order, services filter, Wrapped, release calendar -->
-<script src="js/download.js?v=20270110"></script><!-- Apps download page (#download) -->
-<script src="js/password.js?v=20270110"></script><!-- Forgot password (#forgot) and new password (#reset) pages -->
-<script src="js/flood.js?v=20270110"></script><!-- Film colour, title logos, side-rail icons, poster transition -->
-<script src="js/play.js?v=20270110"></script><!-- Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
-<script src="js/search.js?v=20270110"></script><!-- Search page: instant results, plain-language searches, closest matches -->
-<script src="js/watch.js?v=20270110"></script><!-- Opens the player in its own tab and runs its Dynamic Island -->
+<script src="js/events.js?v=20270113"></script><!-- Click and keyboard handlers, data loading, start-up -->
+<script src="js/effects.js?v=20270113"></script><!-- Splash, scroll effects, quick add, command palette, Tonight’s pick -->
+<script src="js/stats-search.js?v=20270113"></script><!-- Stats page, new episodes, search filters, title links, player keys -->
+<script src="js/appearance-ui.js?v=20270113"></script><!-- Appearance settings, glass dropdowns, hover cards, Top 10, notifications, player extras, tab bar -->
+<script src="js/features.js?v=20270113"></script><!-- Discover features: Group Pick, Swipe, Daily movie, Tonight picker, people, watch order, services filter, Wrapped, release calendar -->
+<script src="js/download.js?v=20270113"></script><!-- Apps download page (#download) -->
+<script src="js/password.js?v=20270113"></script><!-- Forgot password (#forgot) and new password (#reset) pages -->
+<script src="js/flood.js?v=20270113"></script><!-- Film colour, title logos, side-rail icons, poster transition -->
+<script src="js/play.js?v=20270113"></script><!-- Trailers, Vibe mixer, Movie night, Time machine, Higher or Lower -->
+<script src="js/search.js?v=20270113"></script><!-- Search page: instant results, plain-language searches, closest matches -->
+<script src="js/watch.js?v=20270113"></script><!-- Opens the player in its own tab and runs its Dynamic Island -->
 <script src="js/ads.js?v=20261108b"></script><!-- Adsterra ads (Social Bar, Native Banner, 160x300 Banner & Smartlink) and viewer protections -->
-<script src="js/admin.js?v=20270110"></script><!-- Admin panel (#admin) and announcement banner; access is enforced by Supabase, see admin-setup.sql -->
+<script src="js/admin.js?v=20270113"></script><!-- Admin panel (#admin) and announcement banner; access is enforced by Supabase, see admin-setup.sql -->
 </body>
 </html>
